@@ -911,12 +911,12 @@ async function cargarElementosInicioDinamicos() {
                     const btnPrev = document.createElement('button');
                     btnPrev.className = 'btn-flecha prev-banner';
                     btnPrev.innerHTML = '&#10094;';
-                    btnPrev.style.cssText = 'position: absolute; left: 15px; top: 50%; transform: translateY(-50%); z-index: 10; background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;';
+                    btnPrev.style.cssText = 'position: absolute; left: 15px; top: 50%; transform: translateY(-50%); z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center;';
 
                     const btnNext = document.createElement('button');
                     btnNext.className = 'btn-flecha next-banner';
                     btnNext.innerHTML = '&#10095;';
-                    btnNext.style.cssText = 'position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;';
+                    btnNext.style.cssText = 'position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center;';
 
                     seccionBanners.appendChild(btnPrev);
                     seccionBanners.appendChild(btnNext);
@@ -3603,7 +3603,60 @@ async function registrarAlertaEnServidor(
         cargarDatosControlVentas();
     });
 })();
+function inicializarMenuMovil() {
+    const barra = document.querySelector('ul.Busqueda');
+    if (!barra || document.getElementById('btn-menu-hamburguesa')) return;
 
+    // 1. Crear botón hamburguesa al inicio de ul.Busqueda
+    const btnAbrir = document.createElement('button');
+    btnAbrir.type = 'button';
+    btnAbrir.id = 'btn-menu-hamburguesa';
+    btnAbrir.className = 'btn-hamburguesa';
+    btnAbrir.setAttribute('aria-label', 'Abrir menú');
+    btnAbrir.innerHTML = '<span class="material-icons">menu</span>';
+    barra.prepend(btnAbrir);
+
+    // 2. Crear fondo oscuro (overlay)
+    const overlay = document.createElement('div');
+    overlay.id = 'overlay-menu-movil';
+    overlay.className = 'overlay-menu-movil';
+    document.body.appendChild(overlay);
+
+    // 3. Crear cajón lateral estilo Amazon copiando los <li> actuales
+    const cajon = document.createElement('aside');
+    cajon.id = 'cajon-lateral-amazon';
+    cajon.className = 'cajon-lateral-amazon';
+
+    const itemsHTML = Array.from(barra.querySelectorAll(':scope > li'))
+        .map(li => `<li>${li.innerHTML}</li>`)
+        .join('');
+
+    cajon.innerHTML = `
+        <div class="cajon-cabecera-movil">
+            <span>Explorar Dulce Alquimia</span>
+            <button type="button" id="btn-cerrar-cajon" class="btn-cerrar-cajon" aria-label="Cerrar menú">✕</button>
+        </div>
+        <ul class="cajon-lista-links">
+            ${itemsHTML}
+        </ul>
+    `;
+    document.body.appendChild(cajon);
+
+    const abrirMenu = () => {
+        cajon.classList.add('abierto');
+        overlay.classList.add('activo');
+    };
+
+    const cerrarMenu = () => {
+        cajon.classList.remove('abierto');
+        overlay.classList.remove('activo');
+    };
+
+    btnAbrir.onclick = abrirMenu;
+    overlay.onclick = cerrarMenu;
+    document.getElementById('btn-cerrar-cajon').onclick = cerrarMenu;
+    cajon.querySelectorAll('a').forEach(a => a.addEventListener('click', cerrarMenu));
+}
 setInterval(() => {
     actualizarPuntitosRojosAlerta();
 }, 4000);

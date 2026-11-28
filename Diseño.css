@@ -77,6 +77,7 @@ h3 {
   display: flex; 
   flex-direction: row;
   height: auto;
+  background-color: #fdf8f5;
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
@@ -90,7 +91,27 @@ h3 {
   flex-shrink: 0;
   display: block;
   height: auto;
+  max-height: 78vh;
+  object-fit: contain;
   object-position: center;
+}
+.lanzamientos .prev-banner,
+.lanzamientos .next-banner {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #5c3d2e !important;
+  border: 2px solid #C5A447 !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  box-shadow: 0 4px 12px rgba(93, 64, 55, 0.18) !important;
+}
+.lanzamientos .prev-banner:hover,
+.lanzamientos .next-banner:hover {
+  background: #ff69b4 !important;
+  color: #ffffff !important;
+  border-color: #ff69b4 !important;
 }
 @keyframes carrusel 
 {
@@ -1300,238 +1321,196 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
 .btn-cancelar-pedido:hover { background: #d9534f; color: #fff; }
 .sin-accion { color: #bbb; }
 
-/* MEDIDAS ADAPTABLES (UNIFICADAS) */
+/* MEDIDAS ADAPTABLES */
+/* Botón hamburguesa oculto en PC */
+.btn-hamburguesa {
+  display: none;
+  background: transparent;
+  border: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-hamburguesa:hover {
+  background: rgba(255, 105, 180, 0.14);
+}
+
+.btn-hamburguesa .material-icons {
+  color: #5c3d2e;
+  font-size: 28px;
+}
+
+.overlay-menu-movil {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(61, 43, 31, 0.45);
+  z-index: 2400;
+}
+
+.overlay-menu-movil.activo {
+  display: block;
+}
+
+/* Cajón lateral estilo Amazon en móvil */
+.cajon-lateral-amazon {
+  display: none;
+}
+
 @media (max-width: 768px) {
-    .Busqueda {
-        position: sticky;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1000;
-        width: 100%;
-        margin: 0;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 6px 8px;
-        padding: 8px 10px;
-        box-sizing: border-box;
-    }
+  .Busqueda {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 6px;
+    padding: 8px 12px;
+    background-color: #f2e1e1;
+  }
 
-    .Busqueda .logo {
-        width: 55px;
-        height: 55px;
-        object-fit: contain;
-        margin: 0;
-    }
+  /* Fila superior: hamburguesa + logo + nombre + iconos */
+  .btn-hamburguesa {
+    display: inline-flex;
+    order: 1;
+  }
 
-    .Busqueda h3 {
-        font-size: 1.1rem;
-        margin: 0;
-        text-align: center;
-        width: auto;
-    }
+  .Busqueda .logo {
+    order: 2;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
 
-    .Busqueda form {
-        order: 3;
-        width: 100%;
-        max-width: 350px;
-        margin: 4px auto;
-    }
+  .Busqueda h3 {
+    order: 3;
+    font-size: 1rem;
+    line-height: 1.1;
+    text-align: left;
+    margin: 0 auto 0 2px;
+    color: #5c3d2e;
+  }
 
-    .buscador {
-        width: 100%;
-        max-width: none;
-        height: 36px;
-        box-sizing: border-box;
-    }
+  /* Los <li> originales se ocultan en la barra móvil porque pasan al cajón */
+  .Busqueda > li {
+    display: none;
+  }
 
-    .Busqueda li {
-        margin: 0 5px;
-    }
+  .Busqueda > a,
+  .Busqueda .contenedor-icono-notif,
+  #nav-notif-admin,
+  #nav-ventas-admin,
+  #nav-notif-cliente {
+    order: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 3px;
+  }
 
-    .Busqueda a {
-        font-size: 0.85rem;
-    }
+  .Busqueda .material-icons {
+    font-size: 23px;
+  }
 
-    .Busqueda > a,
-    .Busqueda .contenedor-icono-notif,
-    #nav-notif-admin,
-    #nav-notif-cliente {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin: 3px 5px;
-    }
+  /* Fila inferior: buscador ancho tipo Amazon */
+  .Busqueda form {
+    order: 5;
+    width: 100%;
+    max-width: 100%;
+    margin: 2px 0;
+  }
 
-    .Busqueda .material-icons {
-        font-size: 24px;
-    }
+  .buscador {
+    width: 100%;
+    max-width: none;
+    height: 36px;
+    border-radius: 18px;
+    background: #ffffff;
+  }
 
-    /* Compensar la barra fija en todas las secciones principales */
-    .lanzamientos,
-    .Catalogo,
-    .Sucursales,
-    .contenedor-nosotros,
-    .contenedor-foro,
-    .contenedor-perfil,
-    .carrito-contenedor,
-    .tit {
-        margin-top: 0;
-        padding-top: 0;
-    }
+  /* Cajón lateral desplegable */
+  .cajon-lateral-amazon {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: -290px;
+    width: 275px;
+    max-width: 82vw;
+    height: 100vh;
+    background: #fffafa;
+    z-index: 2500;
+    box-shadow: 6px 0 24px rgba(92, 61, 46, 0.25);
+    border-right: 2px solid #f2e1e1;
+    transition: left 0.28s ease;
+    overflow-y: auto;
+  }
 
-    .lanzamientos {
-        width: 100%;
-        min-height: auto;
-        height: auto;
-        overflow-x: auto;
-        overflow-y: hidden;
-        position: relative;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        scroll-snap-type: x mandatory;
-    }
+  .cajon-lateral-amazon.abierto {
+    left: 0;
+  }
 
-    .lanzamientos > div {
-        width: 100%;
-        min-width: 100%;
-        height: auto;
-        position: relative;
-        flex-shrink: 0;
-        scroll-snap-align: start;
-    }
+  .cajon-cabecera-movil {
+    background: #5c3d2e;
+    color: #fff;
+    padding: 18px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #C5A447;
+  }
 
-    .lanzamientos img {
-        width: 100%;
-        min-width: 100%;
-        height: auto;
-        max-height: none;
-        object-fit: contain;
-        object-position: center;
-        display: block;
-    }
+  .cajon-cabecera-movil span {
+    font-family: "Courgette", cursive;
+    font-size: 1.2rem;
+    color: #fff;
+  }
 
-    .lanzamientos .btn-eliminar-banner {
-        top: 10px;
-        left: 10px;
-        width: 36px;
-        height: 36px;
-        z-index: 50;
-    }
+  .btn-cerrar-cajon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+  }
 
-    .lanzamientos .btn-eliminar-banner .material-icons {
-        font-size: 18px;
-    }
+  .cajon-lista-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
 
-    /* Filtros y tabla del historial de pedidos en celular */
-    #barra-filtros {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        padding: 12px;
-        width: 100%;
-        box-sizing: border-box;
-    }
+  .cajon-lista-links li {
+    border-bottom: 1px solid #f4e7e6;
+  }
 
-    .filtro-grupo {
-        width: 100%;
-        min-width: 0;
-    }
+  .cajon-lista-links a {
+    display: block;
+    padding: 15px 20px;
+    font-family: "Montserrat", sans-serif;
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: #3d2b1f;
+    text-decoration: none;
+  }
 
-    .filtro-grupo select,
-    .filtro-grupo input {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
+  .cajon-lista-links a:hover,
+  .cajon-lista-links a.Activar {
+    background: #fff0f6;
+    color: #ff69b4;
+  }
 
-    .btn-actualizar-pedidos {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .historial-contenedor,
-    .contenedor-historial,
-    .carrito-contenedor {
-        width: 94%;
-        max-width: 94%;
-        padding: 15px;
-        box-sizing: border-box;
-        overflow-x: auto;
-    }
-
-    table {
-        display: block;
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        white-space: nowrap;
-    }
-
-    .foro-formulario,
-    .foro-comentarios-feed {
-        min-width: 100%;
-        box-sizing: border-box;
-    }
-
-    #notificaciones-izquierda-contenedor {
-        top: 145px;
-        left: 10px;
-        right: 10px;
-        width: auto;
-        z-index: 5000;
-    }
-
-    .burbuja-alerta-premium {
-        max-width: 100%;
-        box-sizing: border-box;
-        font-size: 12px;
-        padding: 10px 12px;
-    }
-
-    .seccion-ofertas {
-        width: 100%;
-        padding: 0 10px;
-        box-sizing: border-box;
-    }
-
-    .titulo {
-        font-size: 2rem;
-    }
-
-    .contenedor-carrusel {
-        padding: 0 10px;
-    }
-
-    .tarjeta-producto {
-        min-width: 85vw;
-        max-width: 85vw;
-        height: auto;
-        min-height: 230px;
-    }
-
-    .producto-info {
-        padding: 15px;
-    }
-
-    .carrusel-container {
-        width: 100%;
-        max-width: 100%;
-        overflow: hidden;
-    }
-
-    .carrusel-track {
-        transform: scale(.85);
-    }
-
-    .resumen-dia {
-        float: none;
-        display: block;
-        margin-top: 4px;
-    }
+  #notificaciones-izquierda-contenedor {
+    top: 112px;
+  }
 }
