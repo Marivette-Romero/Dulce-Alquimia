@@ -80,7 +80,7 @@ ul.Busqueda,
   display: block;
   width: 100%;
   max-width: 100%;
-  height: auto;
+  height: clamp(220px, 35vw, 440px);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -90,14 +90,13 @@ ul.Busqueda,
 
 .lanzamientos > div {
   display: flex;
-  align-items: flex-start;
-  height: auto;
+  height: 100%;
   margin: 0;
   padding: 0;
 }
 
 .lanzamientos > div > div {
-  height: auto;
+  height: 100%;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -106,9 +105,9 @@ ul.Busqueda,
 .lanzamientos img {
   display: block;
   width: 100%;
-  height: auto;
-  max-width: 100%;
-  object-fit: initial;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   margin: 0;
   padding: 0;
 }

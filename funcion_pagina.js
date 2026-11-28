@@ -876,7 +876,7 @@ async function cargarElementosInicioDinamicos() {
                     `;
                 } else {
                     const trackBanners = document.createElement('div');
-                    trackBanners.style.cssText = `display: flex; align-items: flex-start; transition: transform 0.5s ease-in-out; width: ${banners.length * 100}%;`;
+trackBanners.style.cssText = `display: flex; height: 100%; transition: transform 0.5s ease-in-out; width: ${banners.length * 100}%;`;
                     banners.forEach((b) => {
                         const bannerId = b.id || b.Id || b.ID;
                         const srcBanner = resolverRutaImagen(b.imagen, 'Banners/');
