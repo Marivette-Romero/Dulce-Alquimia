@@ -20,21 +20,6 @@ body
 } 
 /* Barra de busqueda*/
 .logo{border-radius:100%; margin-bottom:0% ; margin-top:0%; width:100px; height:auto; }
-.Busqueda {
-  list-style-type: none;
-  padding: 1px 20px;
-  margin-top: 0;
-  background-color: #f2e1e1;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  justify-content: center;
-  position: sticky;
-  top: 0;
-  left: 0;
-  width:100%;
-  box-sizing: border-box;
-  z-index: 1000;}
 .Busqueda a {
   font-family: "Montserrat", sans-serif;
   text-decoration: none;
@@ -66,81 +51,87 @@ h3 {
   margin-left: 0;
   margin-right: auto;}
 /*Inicio*/
+ul.Busqueda,
+.Busqueda {
+  list-style-type: none;
+  padding: 4px 20px;
+  margin: 0; /* Quita márgenes arriba y abajo del ul */
+  background-color: #f2e1e1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 1000;
+}
+
+.Busqueda > li {
+  margin: 0;
+  padding: 0;
+}
+
+/* Contenedor principal de banners: misma altura para todos */
 .lanzamientos {
-    position: relative;
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    box-sizing: border-box;
-    background: transparent;
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 420px; /* Misma medida en laptop/PC */
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: transparent;
 }
 
 .lanzamientos > div {
-    display: flex;
-    width: 100%;
-    height: auto;
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .lanzamientos > div > div {
-    flex: 0 0 100%;
-    width: 100%;
-    height: auto;
-    min-width: 0;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .lanzamientos img {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: none;
-    object-fit: initial;
-    object-position: center;
-    margin: 0;
-    padding: 0;
-}
-
-/* Flechas del carrusel */
-.lanzamientos .prev-banner,
-.lanzamientos .next-banner {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.92);
-    color: #5c3d2e;
-    border: 2px solid #C5A447;
-    cursor: pointer;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Todos llenan el marco igual sin deformarse */
+  object-position: center;
+  margin: 0;
+  padding: 0;
 }
 
 @media screen and (max-width: 768px) {
+  .Busqueda {
+    margin: 0;
+    gap: 8px 6px;
+    padding: 8px 12px;
+  }
 
-    .lanzamientos {
-        width: 100%;
-        max-width: 100%;
-        margin: 0;
-        padding: 0;
-    }
+  .lanzamientos {
+    width: 100%;
+    max-width: 100%;
+    height: 210px; /* Misma medida en móvil */
+    margin: 0;
+    padding: 0;
+  }
 
-    .lanzamientos img {
-        width: 100%;
-        height: auto;
-        object-fit: initial;
-    }
-
-    .lanzamientos .prev-banner,
-    .lanzamientos .next-banner {
-        width: 34px;
-        height: 34px;
-        font-size: 14px;
-    }
+  .lanzamientos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .lanzamientos::-webkit-scrollbar { display: none; }

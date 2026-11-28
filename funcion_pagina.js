@@ -5,7 +5,8 @@ const API_BASE = window.location.protocol === 'file:'
 document.addEventListener('DOMContentLoaded', () => {
     try {
         verificarSesionUsuario();
-        inicializarMenuMovil();
+        inicializarMenuMovil()
+        
     } catch (error) {
         console.error('Error en barra de usuario:', error);
     }
@@ -850,7 +851,6 @@ async function cargarElementosInicioDinamicos() {
 
             if (banners.length > 0) {
                 seccionBanners.innerHTML = '';
-                const alturaBanner = '420px';
 
                 if (banners.length === 1) {
                     const b = banners[0];
@@ -865,21 +865,18 @@ async function cargarElementosInicioDinamicos() {
                                 onclick="eliminarRecursoInicio('banner', ${bannerId}, event)"
                                 type="button"
                                 title="Eliminar banner"
-                                style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #d9534f; color: white; border: none; padding: 8px; border-radius: 50%; cursor: pointer; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"
                             >
-                                <span class="material-icons" style="color: white; font-size: 18px;">delete</span>
+                                <span class="material-icons">delete</span>
                             </button>`;
                     }
 
-                    seccionBanners.style.cssText = 'position: relative; width: 100%; margin-top: 0; overflow: hidden; display: block;';
                     seccionBanners.innerHTML = `
                         ${botonBorrar}
-                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" style="width: 100%; height: auto; display: block;">
+                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
                     `;
                 } else {
-                    seccionBanners.style.cssText = `position: relative; width: 100%; height: auto; margin: 0; padding: 0; overflow: hidden; display: block; box-sizing: border-box;`;
                     const trackBanners = document.createElement('div');
-                    trackBanners.style.cssText = `display: flex;align-items: flex-start;transition: transform 0.5s ease-in-out;width: ${banners.length * 100}%;height: auto;`;
+                    trackBanners.style.cssText = `display: flex; transition: transform 0.5s ease-in-out; width: ${banners.length * 100}%;`;
 
                     banners.forEach((b) => {
                         const bannerId = b.id || b.Id || b.ID;
@@ -893,17 +890,17 @@ async function cargarElementosInicioDinamicos() {
                                     onclick="eliminarRecursoInicio('banner', ${bannerId}, event)"
                                     type="button"
                                     title="Eliminar banner"
-                                    style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #d9534f; color: white; border: none; padding: 8px; border-radius: 50%; cursor: pointer; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"
                                 >
-                                    <span class="material-icons" style="color: white; font-size: 18px;">delete</span>
+                                    <span class="material-icons">delete</span>
                                 </button>`;
                         }
 
                         const contenedorBanner = document.createElement('div');
-                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%;flex: 0 0 ${100 / banners.length}%;min-width: 0;display: block; height: auto;`;
+                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; flex-shrink: 0;`;
                         contenedorBanner.innerHTML = `
                             ${botonBorrar}
-                           <img src="${srcBanner}"alt="${b.nombre || 'Banner'}"style="width: 100%; height: auto; object-fit: initial; display: block;">`;
+                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
+                        `;
                         trackBanners.appendChild(contenedorBanner);
                     });
                     seccionBanners.appendChild(trackBanners);
@@ -911,12 +908,10 @@ async function cargarElementosInicioDinamicos() {
                     const btnPrev = document.createElement('button');
                     btnPrev.className = 'btn-flecha prev-banner';
                     btnPrev.innerHTML = '&#10094;';
-                    btnPrev.style.cssText = 'position: absolute; left: 15px; top: 50%; transform: translateY(-50%); z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center;';
 
                     const btnNext = document.createElement('button');
                     btnNext.className = 'btn-flecha next-banner';
                     btnNext.innerHTML = '&#10095;';
-                    btnNext.style.cssText = 'position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; cursor: pointer; display: flex; align-items: center; justify-content: center;';
 
                     seccionBanners.appendChild(btnPrev);
                     seccionBanners.appendChild(btnNext);
@@ -1036,7 +1031,6 @@ async function cargarElementosInicioDinamicos() {
         }
     }
 }
-
 function inicializarCarruseles() {
     const carruselOfertas = document.querySelector('.carrusel-productos');
     if (carruselOfertas) {
