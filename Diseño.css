@@ -80,12 +80,22 @@ ul.Busqueda,
   display: block;
   width: 100%;
   max-width: 100%;
-  height: 420px; /* Misma medida en laptop/PC */
+  height: 420px;
   margin: 0;
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
-  background: transparent;
+  background-color: #fbf6f0; /* combina con el fondo crema del banner */
+}
+
+.lanzamientos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* muestra todo el banner sin cortarlo */
+  object-position: center;
+  margin: 0;
+  padding: 0;
 }
 
 .lanzamientos > div {
@@ -98,16 +108,6 @@ ul.Busqueda,
 .lanzamientos > div > div {
   height: 100%;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.lanzamientos img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* Todos llenan el marco igual sin deformarse */
-  object-position: center;
   margin: 0;
   padding: 0;
 }
