@@ -67,26 +67,22 @@ h3 {
   margin-right: auto;}
 /*Inicio*/
 .lanzamientos {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  height: auto;
-  background-color: transparent;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background-color: transparent !important;
 }
-
 .lanzamientos img {
-  width: 100%;
-  max-width: 100%;
-  flex-shrink: 0;
-  display: block;
-  height: auto;
-  max-height: 78vh;
-  object-fit: cover; /* cámbialo a contain si no quieres que se recorte nada */
-  object-position: center;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  display: block !important;
 }
 .lanzamientos::-webkit-scrollbar { display: none; }
 .lanzamientos.modo-admin::-webkit-scrollbar { display: block; height: 8px; }
