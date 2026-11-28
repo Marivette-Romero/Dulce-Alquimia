@@ -77,21 +77,21 @@ h3 {
   flex-direction: row;
   align-items: center;
   height: auto;
-  background-color: #fdf8f5;
+  background-color: transparent;
   -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+  scrollbar-width: none;}
 .lanzamientos::-webkit-scrollbar { display: none; }
 .lanzamientos.modo-admin::-webkit-scrollbar { display: block; height: 8px; }
 .lanzamientos.modo-admin::-webkit-scrollbar-thumb { background: #C5A447; border-radius: 4px; }
 
 .lanzamientos img {
-  width: 100%;
-  min-width: 100%;
+  width: 100%; 
+  height: auto;
+  max-height: none;
   flex-shrink: 0;
   display: block;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 .lanzamientos .prev-banner,
