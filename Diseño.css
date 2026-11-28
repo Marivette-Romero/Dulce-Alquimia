@@ -67,38 +67,85 @@ h3 {
   margin-right: auto;}
 /*Inicio*/
 .lanzamientos {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  background-color: transparent !important;
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: transparent;
 }
+
+.lanzamientos > div {
+    display: flex;
+    width: 100%;
+    height: auto;
+}
+
+.lanzamientos > div > div {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
 .lanzamientos img {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  display: block !important;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: initial;
+    object-position: center;
+    margin: 0;
+    padding: 0;
 }
+
+/* Flechas del carrusel */
+.lanzamientos .prev-banner,
+.lanzamientos .next-banner {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.92);
+    color: #5c3d2e;
+    border: 2px solid #C5A447;
+    cursor: pointer;
+}
+
+@media screen and (max-width: 768px) {
+
+    .lanzamientos {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .lanzamientos img {
+        width: 100%;
+        height: auto;
+        object-fit: initial;
+    }
+
+    .lanzamientos .prev-banner,
+    .lanzamientos .next-banner {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+}
+
 .lanzamientos::-webkit-scrollbar { display: none; }
 .lanzamientos.modo-admin::-webkit-scrollbar { display: block; height: 8px; }
 .lanzamientos.modo-admin::-webkit-scrollbar-thumb { background: #C5A447; border-radius: 4px; }
-.lanzamientos .prev-banner,
-.lanzamientos .next-banner {
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #5c3d2e !important;
-  border: 2px solid #C5A447 !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 50% !important;
-  font-size: 18px !important;
-  font-weight: bold !important;
-  box-shadow: 0 4px 12px rgba(93, 64, 55, 0.18) !important;
-}
 .lanzamientos .prev-banner:hover,
 .lanzamientos .next-banner:hover {
   background: #ff69b4 !important;

@@ -877,10 +877,9 @@ async function cargarElementosInicioDinamicos() {
                         <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" style="width: 100%; height: auto; display: block;">
                     `;
                 } else {
-                    seccionBanners.style.cssText = `position: relative; width: 100%; height: auto; margin-top: 0; overflow: hidden; display: block;`;
-
+                    seccionBanners.style.cssText = `position: relative; width: 100%; height: auto; margin: 0; padding: 0; overflow: hidden; display: block; box-sizing: border-box;`;
                     const trackBanners = document.createElement('div');
-                    trackBanners.style.cssText = `display: flex; transition: transform 0.5s ease-in-out; width: ${banners.length * 100}%; height: 100%;`;
+                    trackBanners.style.cssText = `display: flex;align-items: flex-start;transition: transform 0.5s ease-in-out;width: ${banners.length * 100}%;height: auto;`;
 
                     banners.forEach((b) => {
                         const bannerId = b.id || b.Id || b.ID;
@@ -901,11 +900,10 @@ async function cargarElementosInicioDinamicos() {
                         }
 
                         const contenedorBanner = document.createElement('div');
-                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; flex-shrink: 0; display: block; height: 100%;`;
+                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%;flex: 0 0 ${100 / banners.length}%;min-width: 0;display: block; height: auto;`;
                         contenedorBanner.innerHTML = `
                             ${botonBorrar}
-                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                        `;
+                           <img src="${srcBanner}"alt="${b.nombre || 'Banner'}"style="width: 100%; height: auto; object-fit: initial; display: block;">`;
                         trackBanners.appendChild(contenedorBanner);
                     });
                     seccionBanners.appendChild(trackBanners);
