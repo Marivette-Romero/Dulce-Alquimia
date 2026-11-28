@@ -895,7 +895,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
                         }
 
                         const contenedorBanner = document.createElement('div');
-                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; flex-shrink: 0;`;
+                        contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; height: 100%; flex-shrink: 0;`;
                         contenedorBanner.innerHTML = `
                             ${botonBorrar}
                             <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
