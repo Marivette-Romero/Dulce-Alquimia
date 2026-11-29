@@ -2,14 +2,16 @@ const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
+const compression = require('compression');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.static(__dirname));
+app.use(compression());
+app.use(express.static(__dirname, { maxAge: '7d' }));
 app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
 // Usa DATABASE_URL en entorno/producción o la cadena local por defecto si la defines
 const connectionString = process.env.DATABASE_URL || '';
@@ -185,62 +187,8 @@ app.delete('/api/perfil/eliminar', async (req, res) => {
                 [nombreUsuario]
             );
         }
-app.delete('/api/perfil/eliminar', async (req, res) => {
-    const { email } = req.body;
-    const correoNormalizado = String(email || '').trim().toLowerCase();
-    const client = await pool.connect();
-
-    try {
-        await client.query('BEGIN');
-
-        // 1. Obtener nombre del usuario antes de borrarlo para limpiar también sus comentarios del foro
-        const userRes = await client.query(
-            'SELECT nombre FROM usuarios WHERE LOWER(correo) = LOWER($1)',
-            [correoNormalizado]
-        );
-        const nombreUsuario = userRes.rows[0]?.nombre || '';
-
-        // 2. Eliminar todos los pedidos del cliente (desaparecen también del panel de admin)
-        await client.query(
-            'DELETE FROM pedidos WHERE LOWER(correocliente) = LOWER($1)',
-            [correoNormalizado]
-        );
-
-        // 3. Eliminar todas las alertas asociadas o generadas por ese cliente
-        await client.query(
-            'DELETE FROM alertassistema WHERE LOWER(emailusuario) = LOWER($1) OR LOWER(generadopor) = LOWER($1)',
-            [correoNormalizado]
-        );
-
-        // 4. Eliminar sus comentarios y respuestas en el foro (si tenía)
-        if (nombreUsuario) {
-            await client.query(
-                `DELETE FROM fororespuestas
-                 WHERE LOWER(nombre) = LOWER($1)
-                    OR idpadre IN (SELECT id FROM forocomentarios WHERE LOWER(nombre) = LOWER($1))`,
-                [nombreUsuario]
-            );
-            await client.query(
-                'DELETE FROM forocomentarios WHERE LOWER(nombre) = LOWER($1)',
-                [nombreUsuario]
-            );
-        }
 
         // 5. Eliminar la cuenta de usuario
-        await client.query(
-            'DELETE FROM usuarios WHERE LOWER(correo) = LOWER($1)',
-            [correoNormalizado]
-        );
-
-        await client.query('COMMIT');
-        res.json({ exito: true });
-    } catch (error) {
-        try { await client.query('ROLLBACK'); } catch (e) {}
-        res.status(500).json({ error: error.message });
-    } finally {
-        client.release();
-    }
-});
         await client.query(
             'DELETE FROM usuarios WHERE LOWER(correo) = LOWER($1)',
             [correoNormalizado]

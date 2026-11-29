@@ -41,6 +41,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
+    return new Promise((resolve, reject) => {
+        if (!archivo) return resolve(null);
+        const lector = new FileReader();
+        lector.onload = (evento) => {
+            const img = new Image();
+            img.onload = () => {
+                const maxAncho = tipo === 'banner' ? 1400 : 700;
+                const maxAlto = tipo === 'banner' ? 700 : 700;
+                let ancho = img.width;
+                let alto = img.height;
+
+                if (ancho > maxAncho || alto > maxAlto) {
+                    const ratio = Math.min(maxAncho / ancho, maxAlto / alto);
+                    ancho = Math.round(ancho * ratio);
+                    alto = Math.round(alto * ratio);
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = ancho;
+                canvas.height = alto;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, ancho, alto);
+
+                let comprimida = canvas.toDataURL('image/webp', 0.78);
+                if (!comprimida.startsWith('data:image/webp')) {
+                    comprimida = canvas.toDataURL('image/jpeg', 0.78);
+                }
+                resolve(comprimida);
+            };
+            img.onerror = reject;
+            img.src = evento.target.result;
+        };
+        lector.onerror = reject;
+        lector.readAsDataURL(archivo);
+    });
+}
+
 function inicializarPerfil() {
     const usuarioLogueado = JSON.parse(localStorage.getItem('usuarioAlquimia'));
 
@@ -603,65 +641,55 @@ function inicializarPerfil() {
             }
 
             lanzarNotificacionFlotanteIzquierda(
-                `📡 Sincronizando nuevo ${tipo} con la base de datos...`
+                `📡 Optimizando y guardando ${tipo}...`
             );
 
-            const lector = new FileReader();
-
-            lector.onload = async function(evento) {
-                const imagenBase64 = evento.target.result;
+            try {
+                const imagenOptimizada = await comprimirImagenAntesDeSubir(archivoImagen, tipo);
 
                 const urlEndpoint = tipo === 'banner'
                     ? `${API_BASE}/api/admin/nuevo-banner`
                     : `${API_BASE}/api/admin/nuevo-${tipo}`;
 
-                try {
-                    const res = await fetch(urlEndpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            nombre,
-                            precio,
-                            descripcion,
-                            detalles,
-                            stock,
-                            imagen: imagenBase64,
-                            componentesOferta
-                        })
-                    });
+                const res = await fetch(urlEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombre,
+                        precio,
+                        descripcion,
+                        detalles,
+                        stock,
+                        imagen: imagenOptimizada,
+                        componentesOferta
+                    })
+                });
 
-                    if (res.ok) {
-                        mostrarMensajeWeb(
-                            `✨ ¡${tipo.toUpperCase()} guardado con éxito!`,
-                            'exito'
-                        );
+                if (res.ok) {
+                    mostrarMensajeWeb(
+                        `✨ ¡${tipo.toUpperCase()} guardado con éxito!`,
+                        'exito'
+                    );
 
-                        formCms.reset();
+                    formCms.reset();
 
-                        if (tipo === 'oferta') {
-                            cantidadComponentes = 1;
-                            document.getElementById('num-componentes-txt').textContent = '1';
-                            await cargarProductosInventario();
-                        }
-                    } else {
-                        const mensaje = await res.text().catch(() => '');
-                        console.error('Error al guardar contenido:', res.status, mensaje);
-                        mostrarMensajeWeb(
-                            '❌ El servidor no pudo guardar el contenido. Revisa la consola.',
-                            'error'
-                        );
+                    if (tipo === 'oferta') {
+                        cantidadComponentes = 1;
+                        document.getElementById('num-componentes-txt').textContent = '1';
+                        await cargarProductosInventario();
                     }
-                } catch (err) {
-                    console.error('Error de conexión:', err);
-                    mostrarMensajeWeb('❌ Error de conexión con el servidor.', 'error');
+                } else {
+                    const mensaje = await res.text().catch(() => '');
+                    console.error('Error al guardar contenido:', res.status, mensaje);
+                    mostrarMensajeWeb(
+                        '❌ El servidor no pudo guardar el contenido. Revisa la consola.',
+                        'error'
+                    );
                 }
-            };
-
-            lector.onerror = () => {
-                mostrarMensajeWeb('❌ No se pudo leer la imagen.', 'error');
-            };
-
-            lector.readAsDataURL(archivoImagen);
+            } catch (err) {
+                console.error('Error de conexión:', err);
+                mostrarMensajeWeb('❌ Error al procesar o subir la imagen.', 'error');
+            }
         };
     }
 
@@ -872,7 +900,7 @@ async function cargarElementosInicioDinamicos() {
 
                     seccionBanners.innerHTML = `
                         ${botonBorrar}
-                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
+                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" decoding="async">
                     `;
                 } else {
                     const trackBanners = document.createElement('div');
@@ -898,7 +926,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
                         contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; height: 100%; flex-shrink: 0;`;
                         contenedorBanner.innerHTML = `
                             ${botonBorrar}
-                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
+                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" decoding="async">
                         `;
                         trackBanners.appendChild(contenedorBanner);
                     });
@@ -975,7 +1003,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
 
                         tarjeta.innerHTML = `
                             ${botonBorrar}
-                            <div class="productoI"><img src="${srcOferta}" alt="${o.nombre}"></div>
+                            <div class="productoI"><img src="${srcOferta}" alt="${o.nombre}" loading="lazy" decoding="async"></div>
                             <div class="producto-info">
                                 <h3>${o.nombre}</h3>
                                 <p class="descripcion">${o.descripcion}</p>
@@ -1011,7 +1039,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
 
                         tarjetaFav.innerHTML = `
                             ${botonBorrar}
-                            <img src="${srcFav}" alt="${f.nombre}">
+                            <img src="${srcFav}" alt="${f.nombre}" loading="lazy" decoding="async">
                             <div>
                                 <h3>${f.nombre}</h3>
                                 <span class="precio">$${parseFloat(f.precio).toFixed(2)}</span>
@@ -1680,7 +1708,7 @@ async function cargarProductosDesdeBD() {
                     `;
                 }
                 tarjeta.innerHTML = `
-                    <img src="${imgUrl}" alt="${prod.Nombre}">
+                    <img src="${imgUrl}" alt="${prod.Nombre}" loading="lazy" decoding="async">
                     <h2>${prod.Nombre}</h2>
                     <p>${prod.Descripcion || 'Sin descripción'}</p>
                     <p style="font-size:12px; font-weight:bold; color:${disponible ? '#2e8b57' : '#721c24'}">
@@ -3579,13 +3607,9 @@ async function registrarAlertaEnServidor(
             };
 
             const archivo = document.getElementById('pers-foto').files[0];
-            if (archivo) {
-                const lector = new FileReader();
-                lector.onload = (ev) => guardar(ev.target.result);
-                lector.readAsDataURL(archivo);
-            } else {
-                guardar(null);
-            }
+            comprimirImagenAntesDeSubir(archivo, 'producto')
+                .then(fotoOptimizada => guardar(fotoOptimizada))
+                .catch(() => guardar(null));
         };
 
         const selectAgrupacion = document.getElementById('filtro-agrupacion-grafica');
@@ -3652,4 +3676,4 @@ function inicializarMenuMovil() {
 }
 setInterval(() => {
     actualizarPuntitosRojosAlerta();
-}, 4000);
+}, 20000);
