@@ -2,12 +2,17 @@ const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
-const compression = require('compression');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(compression());
+let compression = null;
+try {
+    compression = require('compression');
+    app.use(compression());
+} catch (e) {
+    console.warn('Módulo compression no instalado; omitiendo compresión HTTP.');
+}
 app.use(express.static(__dirname, { maxAge: '7d' }));
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
