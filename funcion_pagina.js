@@ -40,7 +40,6 @@ document.addEventListener('DOMContentLoaded', () => {
         inicializarForoComunidad();
     }
 });
-
 function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
     return new Promise((resolve, reject) => {
         if (!archivo) return resolve(null);
@@ -641,55 +640,65 @@ function inicializarPerfil() {
             }
 
             lanzarNotificacionFlotanteIzquierda(
-                `📡 Optimizando y guardando ${tipo}...`
+                `📡 Sincronizando nuevo ${tipo} con la base de datos...`
             );
 
-            try {
-                const imagenOptimizada = await comprimirImagenAntesDeSubir(archivoImagen, tipo);
+            const lector = new FileReader();
+
+            lector.onload = async function(evento) {
+                const imagenBase64 = evento.target.result;
 
                 const urlEndpoint = tipo === 'banner'
                     ? `${API_BASE}/api/admin/nuevo-banner`
                     : `${API_BASE}/api/admin/nuevo-${tipo}`;
 
-                const res = await fetch(urlEndpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nombre,
-                        precio,
-                        descripcion,
-                        detalles,
-                        stock,
-                        imagen: imagenOptimizada,
-                        componentesOferta
-                    })
-                });
+                try {
+                    const res = await fetch(urlEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            nombre,
+                            precio,
+                            descripcion,
+                            detalles,
+                            stock,
+                            imagen: imagenBase64,
+                            componentesOferta
+                        })
+                    });
 
-                if (res.ok) {
-                    mostrarMensajeWeb(
-                        `✨ ¡${tipo.toUpperCase()} guardado con éxito!`,
-                        'exito'
-                    );
+                    if (res.ok) {
+                        mostrarMensajeWeb(
+                            `✨ ¡${tipo.toUpperCase()} guardado con éxito!`,
+                            'exito'
+                        );
 
-                    formCms.reset();
+                        formCms.reset();
 
-                    if (tipo === 'oferta') {
-                        cantidadComponentes = 1;
-                        document.getElementById('num-componentes-txt').textContent = '1';
-                        await cargarProductosInventario();
+                        if (tipo === 'oferta') {
+                            cantidadComponentes = 1;
+                            document.getElementById('num-componentes-txt').textContent = '1';
+                            await cargarProductosInventario();
+                        }
+                    } else {
+                        const mensaje = await res.text().catch(() => '');
+                        console.error('Error al guardar contenido:', res.status, mensaje);
+                        mostrarMensajeWeb(
+                            '❌ El servidor no pudo guardar el contenido. Revisa la consola.',
+                            'error'
+                        );
                     }
-                } else {
-                    const mensaje = await res.text().catch(() => '');
-                    console.error('Error al guardar contenido:', res.status, mensaje);
-                    mostrarMensajeWeb(
-                        '❌ El servidor no pudo guardar el contenido. Revisa la consola.',
-                        'error'
-                    );
+                } catch (err) {
+                    console.error('Error de conexión:', err);
+                    mostrarMensajeWeb('❌ Error de conexión con el servidor.', 'error');
                 }
-            } catch (err) {
-                console.error('Error de conexión:', err);
-                mostrarMensajeWeb('❌ Error al procesar o subir la imagen.', 'error');
-            }
+            };
+
+            lector.onerror = () => {
+                mostrarMensajeWeb('❌ No se pudo leer la imagen.', 'error');
+            };
+
+            lector.readAsDataURL(archivoImagen);
         };
     }
 
@@ -900,7 +909,7 @@ async function cargarElementosInicioDinamicos() {
 
                     seccionBanners.innerHTML = `
                         ${botonBorrar}
-                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" decoding="async">
+                        <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
                     `;
                 } else {
                     const trackBanners = document.createElement('div');
@@ -926,7 +935,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
                         contenedorBanner.style.cssText = `position: relative; width: ${100 / banners.length}%; height: 100%; flex-shrink: 0;`;
                         contenedorBanner.innerHTML = `
                             ${botonBorrar}
-                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}" decoding="async">
+                            <img src="${srcBanner}" alt="${b.nombre || 'Banner'}">
                         `;
                         trackBanners.appendChild(contenedorBanner);
                     });
@@ -1003,7 +1012,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
 
                         tarjeta.innerHTML = `
                             ${botonBorrar}
-                            <div class="productoI"><img src="${srcOferta}" alt="${o.nombre}" loading="lazy" decoding="async"></div>
+                            <div class="productoI"><img src="${srcOferta}" alt="${o.nombre}"></div>
                             <div class="producto-info">
                                 <h3>${o.nombre}</h3>
                                 <p class="descripcion">${o.descripcion}</p>
@@ -1039,7 +1048,7 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
 
                         tarjetaFav.innerHTML = `
                             ${botonBorrar}
-                            <img src="${srcFav}" alt="${f.nombre}" loading="lazy" decoding="async">
+                            <img src="${srcFav}" alt="${f.nombre}">
                             <div>
                                 <h3>${f.nombre}</h3>
                                 <span class="precio">$${parseFloat(f.precio).toFixed(2)}</span>
@@ -1708,7 +1717,7 @@ async function cargarProductosDesdeBD() {
                     `;
                 }
                 tarjeta.innerHTML = `
-                    <img src="${imgUrl}" alt="${prod.Nombre}" loading="lazy" decoding="async">
+                    <img src="${imgUrl}" alt="${prod.Nombre}">
                     <h2>${prod.Nombre}</h2>
                     <p>${prod.Descripcion || 'Sin descripción'}</p>
                     <p style="font-size:12px; font-weight:bold; color:${disponible ? '#2e8b57' : '#721c24'}">
@@ -3607,9 +3616,13 @@ async function registrarAlertaEnServidor(
             };
 
             const archivo = document.getElementById('pers-foto').files[0];
-            comprimirImagenAntesDeSubir(archivo, 'producto')
-                .then(fotoOptimizada => guardar(fotoOptimizada))
-                .catch(() => guardar(null));
+            if (archivo) {
+                const lector = new FileReader();
+                lector.onload = (ev) => guardar(ev.target.result);
+                lector.readAsDataURL(archivo);
+            } else {
+                guardar(null);
+            }
         };
 
         const selectAgrupacion = document.getElementById('filtro-agrupacion-grafica');
@@ -3676,4 +3689,4 @@ function inicializarMenuMovil() {
 }
 setInterval(() => {
     actualizarPuntitosRojosAlerta();
-}, 20000);
+}, 4000);
