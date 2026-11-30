@@ -1685,11 +1685,20 @@ function inicializarEventosBotonesCatalogo() {
             return;
         }
 
-        const nombre = String(boton.getAttribute('data-nombre') || '').trim();
+const nombre = String(boton.getAttribute('data-nombre') || '').trim();
         const precio = parseFloat(boton.getAttribute('data-precio')) || 0;
         const tarjeta = boton.closest('.producto, .tarjeta-producto');
         const imgTarjeta = tarjeta ? tarjeta.querySelector('img')?.getAttribute('src') : '';
-        const imagen = String(boton.getAttribute('data-imagen') || imgTarjeta || 'Productos/paydelimon.png').trim();
+        
+        // Evitamos que "null" o "undefined" pasen como texto
+        let imagen = boton.getAttribute('data-imagen');
+        if (!imagen || imagen === 'null' || imagen === 'undefined') {
+            imagen = imgTarjeta;
+        }
+        imagen = String(imagen || '').trim();
+        if (!imagen || imagen === 'null' || imagen === 'undefined') {
+            imagen = 'Productos/paydelimon.png';
+        }
 
         const claveNombre = nombre.toLowerCase();
         let carrito = JSON.parse(localStorage.getItem('carritoAlquimia')) || [];
@@ -1699,7 +1708,8 @@ function inicializarEventosBotonesCatalogo() {
 
         if (productoExistente) {
             productoExistente.cantidad = Number(productoExistente.cantidad || 1) + 1;
-            if (!productoExistente.imagen && imagen) {
+            // Siempre actualizamos la imagen si la nueva es válida (así repara carritos viejos)
+            if (imagen && imagen !== 'null' && imagen !== 'undefined') {
                 productoExistente.imagen = imagen;
             }
         } else {
@@ -1710,7 +1720,6 @@ function inicializarEventosBotonesCatalogo() {
                 cantidad: 1
             });
         }
-
         localStorage.setItem('carritoAlquimia', JSON.stringify(carrito));
         mostrarMensajeWeb(`✨ "${nombre}" se agregó a tu orden.`);
 
@@ -1821,10 +1830,10 @@ function renderizarCarrito() {
         carrito.forEach((item, index) => {
             const totalProducto = item.precio * item.cantidad;
             subtotal += totalProducto;
-           const rutaImagen = (item.imagen && String(item.imagen).trim() && item.imagen !== 'null')
-                ? String(item.imagen).trim()
+           const imgRaw = String(item.imagen || '').trim();
+            const rutaImagen = (imgRaw && imgRaw !== 'null' && imgRaw !== 'undefined')
+                ? imgRaw
                 : 'Productos/paydelimon.png';
-
             const fila = document.createElement('tr');
             fila.innerHTML = `
                 <td class="producto-info">

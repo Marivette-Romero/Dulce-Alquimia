@@ -1,9 +1,14 @@
 /* =========================================================
    ESTILOS GENERALES Y CUERPO DE LA PÁGINA
    ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
   max-width: 100%;
   overflow-x: clip;
 }
@@ -21,8 +26,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+img, video, canvas, iframe {
+  max-width: 100%;
+}
+
 h2 {
-  font-size: 1.4rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.4rem);
   color: #d2691e;
 }
 
@@ -31,7 +40,7 @@ h3 {
   font-family: "Courgette", cursive;
   text-transform: capitalize;
   color: #5d4037;
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
   text-align: center;
   line-height: normal;
   display: inline-block;
@@ -65,33 +74,33 @@ button:hover {
    ========================================================= */
 .logo {
   border-radius: 100%;
-  margin-bottom: 0%;
-  margin-top: 0%;
-  width: 100px;
+  margin: 0;
+  width: clamp(42px, 8vw, 100px);
   height: auto;
+  flex-shrink: 0;
 }
 
 ul.Busqueda,
 .Busqueda {
   list-style-type: none;
-  padding: 4px 20px;
+  padding: 6px clamp(10px, 2vw, 20px);
   margin: 0;
   background-color: #f2e1e1;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: clamp(8px, 1.5vw, 20px);
   justify-content: center;
   position: sticky;
   top: 0;
   left: 0;
   width: 100%;
-  box-sizing: border-box;
   z-index: 1000;
 }
 
 .Busqueda > li {
   margin: 0;
   padding: 0;
+  white-space: nowrap;
 }
 
 .Busqueda a {
@@ -100,7 +109,7 @@ ul.Busqueda,
   color: #3d2b1f;
   font-weight: bold;
   line-height: normal;
-  font-size: 1rem;
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
   transition: all 0.4s ease;
 }
 
@@ -116,16 +125,20 @@ ul.Busqueda,
   cursor: pointer;
 }
 
+.Busqueda form {
+  flex: 1 1 220px;
+  max-width: 397px;
+  min-width: 0;
+}
+
 .buscador {
   border: 1.5px solid #C5A447;
   outline: none;
-  box-sizing: border-box;
-  padding-right: 40px;
-  padding-left: 15px;
-  width: 397px;
-  height: 35px;
+  padding: 0 36px 0 15px;
+  width: 100%;
+  height: 36px;
   border-radius: 20px;
-  align-items: center;
+  font-size: 0.9rem;
 }
 
 .buscador:focus {
@@ -138,8 +151,8 @@ ul.Busqueda,
   display: none;
   background: transparent;
   border: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   margin: 0;
   border-radius: 10px;
@@ -154,7 +167,7 @@ ul.Busqueda,
 
 .btn-hamburguesa .material-icons {
   color: #5c3d2e;
-  font-size: 28px;
+  font-size: 26px;
 }
 
 .overlay-menu-movil {
@@ -181,11 +194,10 @@ ul.Busqueda,
   display: block;
   width: 100%;
   max-width: 100%;
-  height: clamp(220px, 35vw, 440px);
+  height: clamp(190px, 42vw, 560px);
   margin: 0;
   padding: 0;
   overflow: hidden;
-  box-sizing: border-box;
   background-color: transparent;
 }
 
@@ -213,6 +225,12 @@ ul.Busqueda,
   padding: 0;
 }
 
+@media (min-width: 901px) {
+  .lanzamientos img {
+    object-position: center 70%;
+  }
+}
+
 .lanzamientos::-webkit-scrollbar {
   display: none;
 }
@@ -235,20 +253,20 @@ ul.Busqueda,
 }
 
 .lanzamientos .prev-banner {
-  left: 16px;
+  left: 12px;
 }
 
 .lanzamientos .next-banner {
-  right: 16px;
+  right: 12px;
 }
 
 .lanzamientos .btn-eliminar-banner {
   position: absolute;
-  top: 20px;
-  left: 20px;
+  top: 15px;
+  left: 15px;
   z-index: 50;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   margin: 0;
   border: none;
@@ -267,21 +285,6 @@ ul.Busqueda,
   font-size: 20px;
 }
 
-@media (min-width: 769px) {
-  .lanzamientos {
-    width: 100%;
-    height: clamp(460px, 50vw, 580px);
-    margin-top: 0;
-  }
-
-  .lanzamientos img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 70%;
-  }
-}
-
 @keyframes carrusel {
   0%, 20% { transform: translateX(0); }
   25%, 45% { transform: translateX(-100%); }
@@ -293,17 +296,16 @@ ul.Busqueda,
 .seccion-ofertas {
   width: 100%;
   max-width: 1200px;
-  margin: 60px auto;
-  padding: 0 20px;
-  box-sizing: border-box;
+  margin: clamp(30px, 5vw, 60px) auto;
+  padding: 0 clamp(10px, 3vw, 20px);
 }
 
 .titulo {
   font-family: 'Courgette', cursive;
   color: #5c3d2e;
-  margin-bottom: 35px;
+  margin-bottom: clamp(20px, 4vw, 35px);
   text-align: center;
-  font-size: 3.2rem;
+  font-size: clamp(1.9rem, 5vw, 3.2rem);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
   position: relative;
 }
@@ -321,15 +323,14 @@ ul.Busqueda,
 .contenedor-carrusel {
   position: relative;
   width: 100%;
-  padding: 0 40px;
-  box-sizing: border-box;
+  padding: 0 clamp(10px, 4vw, 40px);
 }
 
 .carrusel-productos {
   display: flex;
-  gap: 25px;
+  gap: 20px;
   overflow-x: auto;
-  padding: 20px 5px;
+  padding: 15px 5px;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
 }
@@ -343,13 +344,14 @@ ul.Busqueda,
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid #f4e7e6;
   border-radius: 16px;
-  min-width: 500px;
+  min-width: min(500px, 85vw);
   max-width: 550px;
-  height: 260px;
+  min-height: 250px;
   overflow: hidden;
   scroll-snap-align: start;
   box-shadow: 0 6px 15px rgba(93, 64, 55, 0.06);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  flex-shrink: 0;
 }
 
 .tarjeta-producto:hover {
@@ -360,7 +362,7 @@ ul.Busqueda,
 
 .productoI {
   width: 45%;
-  height: 100%;
+  min-height: 100%;
 }
 
 .productoI img {
@@ -371,18 +373,17 @@ ul.Busqueda,
 
 .producto-info {
   width: 55%;
-  padding: 25px 20px;
+  padding: clamp(14px, 2.5vw, 25px) clamp(12px, 2vw, 20px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-sizing: border-box;
 }
 
 .producto-info h3 {
   font-family: 'Montserrat', sans-serif;
   color: #5d4037;
   margin: 0 0 5px 0;
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
   font-weight: 700;
   text-align: left;
 }
@@ -399,7 +400,7 @@ ul.Busqueda,
   display: flex;
   border: 1px solid #ff69b4;
   border-radius: 8px;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   overflow: hidden;
   text-align: center;
   justify-content: center;
@@ -408,8 +409,8 @@ ul.Busqueda,
 .detalles-compra span {
   width: 50%;
   text-align: center;
-  padding: 6px;
-  font-size: 0.9rem;
+  padding: 6px 4px;
+  font-size: clamp(0.78rem, 1.5vw, 0.9rem);
   font-family: 'Montserrat', sans-serif;
   justify-content: center;
 }
@@ -418,6 +419,7 @@ ul.Busqueda,
   background-color: #ff69b4;
   color: white !important;
   font-weight: bold;
+  margin: 0;
 }
 
 .detalles-compra .piezas {
@@ -433,8 +435,8 @@ ul.Busqueda,
   background-color: white;
   border: 1px solid #f4e7e6;
   border-radius: 50%;
-  width: 45px;
-  height: 45px;
+  width: clamp(36px, 5vw, 45px);
+  height: clamp(36px, 5vw, 45px);
   font-size: 18px;
   color: #5c3d2e;
   cursor: pointer;
@@ -455,7 +457,7 @@ ul.Busqueda,
 
 .carrusel-section {
   width: 100%;
-  padding: 40px 0 80px 0;
+  padding: 30px 0 60px 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -466,7 +468,7 @@ ul.Busqueda,
   position: relative;
   width: 100%;
   max-width: 1000px;
-  height: 450px;
+  height: clamp(380px, 60vw, 450px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -475,8 +477,8 @@ ul.Busqueda,
 
 .carrusel-track {
   position: relative;
-  width: 280px;
-  height: 380px;
+  width: clamp(220px, 55vw, 280px);
+  height: clamp(320px, 70vw, 380px);
   transform-style: preserve-3d;
   transition: transform 0.7s ease-in-out;
 }
@@ -490,13 +492,12 @@ ul.Busqueda,
   background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 12px 30px rgba(93, 64, 55, 0.1);
-  padding: 0 0 20px 0;
+  padding: 0 0 18px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #fcf8f7;
   transition: transform 0.5s ease, opacity 0.5s ease, filter 0.5s ease;
@@ -505,7 +506,7 @@ ul.Busqueda,
 
 .carrusel-card img {
   width: 100%;
-  height: 220px;
+  height: 58%;
   object-fit: cover;
 }
 
@@ -513,8 +514,8 @@ ul.Busqueda,
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
   color: #5d4037;
-  font-size: 1.1rem;
-  margin: 15px 15px 5px 15px;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  margin: 12px 12px 4px 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -523,8 +524,8 @@ ul.Busqueda,
   font-family: 'Montserrat', sans-serif;
   color: #ff69b4;
   font-weight: bold;
-  font-size: 1.2rem;
-  margin-bottom: 15px;
+  font-size: 1.15rem;
+  margin: 0 0 10px 0;
 }
 
 .btn-control {
@@ -534,9 +535,9 @@ ul.Busqueda,
   background: #ffffff;
   border: 1px solid #f4e7e6;
   color: #ff69b4;
-  font-size: 24px;
-  width: 50px;
-  height: 50px;
+  font-size: 22px;
+  width: clamp(38px, 6vw, 50px);
+  height: clamp(38px, 6vw, 50px);
   border-radius: 50%;
   cursor: pointer;
   z-index: 100;
@@ -554,11 +555,11 @@ ul.Busqueda,
 }
 
 .prev {
-  left: 5%;
+  left: 3%;
 }
 
 .next {
-  right: 5%;
+  right: 3%;
 }
 
 /* =========================================================
@@ -577,15 +578,15 @@ ul.Busqueda,
   display: block;
   font-size: 1.2rem;
   font-weight: bold;
-  margin: 15px 0;
+  margin: 12px 0;
   color: #2e8b57;
 }
 
 .contenedor-catalogo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 25px;
-  padding: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: clamp(16px, 3vw, 25px);
+  padding: clamp(16px, 4vw, 40px);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -609,16 +610,16 @@ ul.Busqueda,
 
 .producto img {
   width: 100%;
-  height: 250px;
+  height: 230px;
   object-fit: cover;
   border-radius: 10px;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 .producto h2 {
   color: #d2691e;
-  margin: 10px 0;
-  font-size: 1.3rem;
+  margin: 8px 0;
+  font-size: 1.25rem;
 }
 
 .producto p {
@@ -662,25 +663,28 @@ ul.Busqueda,
   font-family: Arial, sans-serif;
   max-width: 1000px;
   margin: 20px auto;
-  padding: 0 20px;
+  padding: 0 15px;
 }
 
 .buscador-zona {
   margin-bottom: 15px;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .buscador-zona select,
 .buscador-zona button {
-  padding: 10px;
+  padding: 10px 14px;
   border-radius: 8px;
   border: 1px solid #ccc;
-  font-size: 16px;
+  font-size: 15px;
+  width: auto;
+  margin: 0;
 }
 
 #map {
-  height: 500px;
+  height: clamp(320px, 60vh, 500px);
   width: 100%;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -691,24 +695,23 @@ ul.Busqueda,
    ========================================================= */
 .contenedor-nosotros {
   max-width: 1200px;
-  margin: 40px auto 60px auto;
-  padding: 0 20px;
-  box-sizing: border-box;
+  margin: 30px auto 60px auto;
+  padding: 0 18px;
   font-family: 'Montserrat', sans-serif;
 }
 
 .bloque-historia {
   display: flex;
   align-items: center;
-  gap: 50px;
-  margin-bottom: 70px;
+  gap: clamp(24px, 5vw, 50px);
+  margin-bottom: 50px;
   flex-wrap: wrap;
 }
 
 .imagen-nosotros {
-  flex: 1;
-  min-width: 300px;
+  flex: 1 1 280px;
   max-width: 500px;
+  margin: 0 auto;
 }
 
 .imagen-nosotros img {
@@ -719,14 +722,13 @@ ul.Busqueda,
 }
 
 .texto-nosotros {
-  flex: 12;
-  min-width: 300px;
+  flex: 2 1 280px;
 }
 
 .subtitulo-magico {
   font-family: 'Pacifico', cursive;
   color: #ff69b4;
-  font-size: 1.5rem;
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
   display: block;
   margin-bottom: 10px;
 }
@@ -734,13 +736,13 @@ ul.Busqueda,
 .texto-nosotros h2 {
   font-family: 'Courgette', cursive;
   color: #5c3d2e;
-  font-size: 2.8rem;
+  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
   margin: 0 0 20px 0;
 }
 
 .texto-nosotros p {
   color: #5d4037;
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.7;
   margin-bottom: 15px;
   text-align: justify;
@@ -748,18 +750,17 @@ ul.Busqueda,
 
 .bloque-valores {
   display: flex;
-  gap: 30px;
+  gap: 20px;
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-top: 40px;
+  margin-top: 35px;
 }
 
 .tarjeta-valor {
-  flex: 1;
-  min-width: 280px;
+  flex: 1 1 min(260px, 100%);
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #f4e7e6;
-  padding: 35px 25px;
+  padding: 30px 20px;
   border-radius: 16px;
   text-align: center;
   box-shadow: 0 6px 15px rgba(93, 64, 55, 0.05);
@@ -781,8 +782,8 @@ ul.Busqueda,
 .tarjeta-valor h3 {
   font-family: 'Courgette', cursive;
   color: #5c3d2e;
-  font-size: 1.5rem;
-  margin: 0 0 15px 0;
+  font-size: 1.4rem;
+  margin: 0 0 12px 0;
 }
 
 .tarjeta-valor p {
@@ -796,13 +797,12 @@ ul.Busqueda,
    CARRITO DE COMPRAS
    ========================================================= */
 .carrito-contenedor {
-  background-color: rgba(255, 255, 255, 0.8);
-  padding: 30px;
+  background-color: rgba(255, 255, 255, 0.88);
+  padding: clamp(16px, 3vw, 30px);
   border-radius: 15px;
-  margin: 30px auto 20px auto;
-  max-width: 900px;
+  margin: 25px auto 20px auto;
+  width: min(900px, calc(100% - 24px));
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  box-sizing: border-box;
 }
 
 .tabla-carrito {
@@ -822,9 +822,12 @@ ul.Busqueda,
 }
 
 .img-mini {
-  width: 80px;
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
   border-radius: 8px;
-  margin-right: 15px;
+  margin-right: 12px;
+  flex-shrink: 0;
 }
 
 .producto-info {
@@ -848,10 +851,10 @@ ul.Busqueda,
   width: 100%;
   padding: 15px;
   border: none;
-  border-radius: 5px;
-  font-size: 1.1rem;
+  border-radius: 8px;
+  font-size: 1.05rem;
   cursor: pointer;
-  margin: 20px auto;
+  margin: 20px auto 0 auto;
   transition: 0.3s;
 }
 
@@ -898,12 +901,11 @@ ul.Busqueda,
    ========================================================= */
 .registro {
   background: rgba(255, 255, 255, 0.9);
-  max-width: 450px;
-  margin: 50px auto;
-  padding: 40px;
+  width: min(450px, calc(100% - 24px));
+  margin: 40px auto;
+  padding: clamp(24px, 5vw, 40px);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
@@ -937,7 +939,6 @@ ul.Busqueda,
   border: 1px solid #cccccc;
   border-radius: 8px;
   font-size: 15px;
-  box-sizing: border-box;
   background-color: #ffffff;
 }
 
@@ -967,12 +968,11 @@ ul.Busqueda,
 
 .tarjeta-login {
   background: rgba(255, 255, 255, 0.9);
-  max-width: 400px;
-  margin: 60px auto;
-  padding: 40px;
+  width: min(400px, calc(100% - 24px));
+  margin: 50px auto;
+  padding: clamp(24px, 5vw, 40px);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
@@ -1010,7 +1010,6 @@ ul.Busqueda,
   border: 1px solid #cccccc;
   border-radius: 10px;
   font-size: 15px;
-  box-sizing: border-box;
   background-color: #ffffff;
 }
 
@@ -1086,27 +1085,26 @@ ul.Busqueda,
    ========================================================= */
 .contenedor-foro {
   max-width: 1200px;
-  margin: 40px auto 60px auto;
-  padding: 0 20px;
+  margin: 35px auto 60px auto;
+  padding: 0 16px;
   font-family: 'Montserrat', sans-serif;
-  box-sizing: border-box;
 }
 
 .foro-bienvenida {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 35px;
 }
 
 .foro-bienvenida h1 {
   font-family: 'Pacifico', cursive;
   color: #ff69b4;
-  font-size: 2.5rem;
+  font-size: clamp(1.9rem, 5vw, 2.5rem);
   margin: 0 0 10px 0;
 }
 
 .foro-bienvenida p {
   color: #5c3d2e;
-  font-size: 1.1rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
   max-width: 700px;
   margin: 0 auto;
   line-height: 1.5;
@@ -1114,15 +1112,14 @@ ul.Busqueda,
 
 .foro-layout {
   display: flex;
-  gap: 40px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
 .foro-formulario {
-  flex: 1;
-  min-width: 320px;
+  flex: 1 1 min(320px, 100%);
   background: white;
-  padding: 30px;
+  padding: clamp(18px, 3vw, 30px);
   border-radius: 16px;
   border: 1px solid #f4e7e6;
   box-shadow: 0 6px 15px rgba(93, 64, 55, 0.05);
@@ -1133,7 +1130,7 @@ ul.Busqueda,
 .foro-comentarios-feed h3 {
   font-family: 'Courgette', cursive;
   color: #5c3d2e;
-  font-size: 1.6rem;
+  font-size: clamp(1.3rem, 3vw, 1.6rem);
   margin-top: 0;
   margin-bottom: 20px;
   border-bottom: 2px solid #f4e7e6;
@@ -1161,7 +1158,6 @@ ul.Busqueda,
   font-family: 'Montserrat', sans-serif;
   background-color: #fafafa;
   color: #333;
-  box-sizing: border-box;
   outline: none;
   transition: border-color 0.3s;
 }
@@ -1207,14 +1203,13 @@ ul.Busqueda,
 }
 
 .foro-comentarios-feed {
-  flex: 1.5;
-  min-width: 350px;
+  flex: 1.5 1 min(320px, 100%);
 }
 
 .post-foro {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #f4e7e6;
-  padding: 25px 25px 35px 25px;
+  padding: 20px 20px 35px 20px;
   border-radius: 14px;
   margin-bottom: 20px;
   box-shadow: 0 4px 10px rgba(93, 64, 55, 0.03);
@@ -1224,7 +1219,8 @@ ul.Busqueda,
 .post-cabecera {
   display: flex;
   align-items: center;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 15px;
 }
 
@@ -1237,7 +1233,7 @@ ul.Busqueda,
 }
 
 .usuario-info {
-  flex: 1;
+  flex: 1 1 160px;
 }
 
 .usuario-info h4 {
@@ -1326,16 +1322,16 @@ button.btn-borrar-comentario:hover .material-icons {
    PERFIL DE USUARIO
    ========================================================= */
 .contenedor-perfil {
-  padding: 120px 20px 60px 20px;
+  padding: 110px 16px 60px 16px;
   display: block;
-  max-width: 600px;
+  width: min(600px, 100%);
   margin: 0 auto;
 }
 
 .tarjeta-perfil {
   background-color: #ffffff;
   border-radius: 15px;
-  padding: 40px 30px;
+  padding: clamp(22px, 4vw, 40px) clamp(16px, 4vw, 30px);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   border: 1px solid #f2e1e1;
 }
@@ -1356,7 +1352,7 @@ button.btn-borrar-comentario:hover .material-icons {
   font-weight: 600;
   color: #b17c7c;
   margin: 5px 0;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
 }
 
 .encabezado-usuario .subtexto {
@@ -1368,14 +1364,14 @@ button.btn-borrar-comentario:hover .material-icons {
 
 .barra-navegacion-corta {
   background-color: #f2e1e1;
-  padding: 15px 30px;
-  display: block;
-  overflow: hidden;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  box-sizing: border-box;
   z-index: 1000;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
@@ -1386,20 +1382,14 @@ button.btn-borrar-comentario:hover .material-icons {
   font-family: 'Montserrat', sans-serif;
   font-weight: 600;
   font-size: 0.95rem;
-  float: left;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 5px;
   transition: color 0.3s ease;
 }
 
 .btn-regresar:hover {
   color: #ec88b2;
-}
-
-.marca-perfil {
-  float: right;
 }
 
 .formulario-perfil .grupo-input {
@@ -1426,7 +1416,6 @@ button.btn-borrar-comentario:hover .material-icons {
   font-family: 'Montserrat', sans-serif;
   font-size: 0.95rem;
   color: #333;
-  box-sizing: border-box;
   background-color: #fafafa;
   transition: border-color 0.3s ease, background-color 0.3s ease;
 }
@@ -1483,7 +1472,7 @@ button.btn-borrar-comentario:hover .material-icons {
   border: 0;
   height: 1px;
   background: #f2e1e1;
-  margin: 35px 0;
+  margin: 30px 0;
 }
 
 .acciones-cuenta h3 {
@@ -1496,13 +1485,14 @@ button.btn-borrar-comentario:hover .material-icons {
 }
 
 .botones-acciones {
-  display: table;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   width: 100%;
 }
 
 .btn-accion-perfil {
-  display: table-cell;
-  width: 48%;
+  flex: 1 1 180px;
   padding: 12px;
   border: none;
   border-radius: 8px;
@@ -1552,7 +1542,7 @@ button.btn-borrar-comentario:hover .material-icons {
 .Pie {
   background-color: #fdf5f5;
   color: #5c3d2e;
-  padding: 40px 20px 20px 20px;
+  padding: 35px 18px 20px 18px;
   font-family: 'Montserrat', sans-serif;
   margin-top: 50px;
   border-top: 2px solid #f2e1e1;
@@ -1565,7 +1555,7 @@ button.btn-borrar-comentario:hover .material-icons {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 30px;
+  gap: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid #f2e1e1;
 }
@@ -1593,8 +1583,7 @@ button.btn-borrar-comentario:hover .material-icons {
 }
 
 .pie-contacto {
-  flex: 1;
-  min-width: 280px;
+  flex: 1 1 250px;
   text-align: center;
   font-size: 0.9rem;
   line-height: 1.6;
@@ -1640,15 +1629,15 @@ button.btn-borrar-comentario:hover .material-icons {
    ========================================================= */
 .btn-whatsapp-flotante {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  bottom: 25px;
+  right: 20px;
   background-color: #25d366;
   color: #ffffff;
-  padding: 12px 20px;
+  padding: 11px 18px;
   border-radius: 30px;
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1671,15 +1660,15 @@ button.btn-borrar-comentario:hover .material-icons {
 
 .btn-historial-flotante {
   position: fixed;
-  bottom: 90px;
-  right: 30px;
+  bottom: 85px;
+  right: 20px;
   background-color: #ff69b4;
   color: #ffffff;
-  padding: 12px 20px;
+  padding: 11px 18px;
   border-radius: 30px;
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1704,7 +1693,9 @@ button.btn-borrar-comentario:hover .material-icons {
 #notificaciones-izquierda-contenedor {
   position: fixed;
   top: 90px;
-  left: 20px;
+  left: 15px;
+  right: 15px;
+  max-width: 380px;
   z-index: 1100;
   display: flex;
   flex-direction: column;
@@ -1714,7 +1705,7 @@ button.btn-borrar-comentario:hover .material-icons {
 
 .burbuja-alerta-premium {
   pointer-events: auto;
-  padding: 12px 20px;
+  padding: 12px 16px;
   background: #ffffff;
   color: #5c3d2e;
   border-left: 5px solid #C5A447;
@@ -1825,13 +1816,14 @@ button.btn-borrar-comentario:hover .material-icons {
   align-items: center;
   justify-content: center;
   z-index: 10000;
+  padding: 15px;
 }
 
 .modal-admin-contenido {
   background: white;
-  padding: 25px;
+  padding: 22px;
   border-radius: 12px;
-  width: 90%;
+  width: 100%;
   max-width: 450px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
@@ -1851,7 +1843,6 @@ button.btn-borrar-comentario:hover .material-icons {
   margin-top: 5px;
   border: 1px solid #ddd;
   border-radius: 6px;
-  box-sizing: border-box;
 }
 
 /* Historial / panel de pedidos */
@@ -1872,6 +1863,7 @@ button.btn-borrar-comentario:hover .material-icons {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 140px;
 }
 
 .filtro-grupo label {
@@ -1889,6 +1881,7 @@ button.btn-borrar-comentario:hover .material-icons {
   font-size: 12px;
   color: #5c3d2e;
   background: #fff;
+  width: 100%;
 }
 
 .filtro-grupo select:focus,
@@ -1898,13 +1891,7 @@ button.btn-borrar-comentario:hover .material-icons {
 }
 
 .filtro-buscar {
-  flex: 1;
-  min-width: 180px;
-}
-
-.filtro-buscar input {
-  width: 100%;
-  box-sizing: border-box;
+  flex: 2 1 180px;
 }
 
 .btn-actualizar-pedidos {
@@ -1988,19 +1975,19 @@ button.btn-borrar-comentario:hover .material-icons {
 }
 
 /* =========================================================
-   MEDIDAS ADAPTABLES (MÓVIL <= 768PX)
+   MEDIDAS ADAPTABLES (MÓVILES Y TABLETS <= 900PX)
    ========================================================= */
-@media (max-width: 768px) {
-  /* Barra superior ordenada */
+@media (max-width: 900px) {
+  /* Barra superior universal para cualquier ancho de celular */
   ul.Busqueda,
   .Busqueda {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    padding: 10px 12px;
-    gap: 8px 4px;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    gap: 6px 4px;
     background-color: #f2e1e1;
   }
 
@@ -2008,32 +1995,33 @@ button.btn-borrar-comentario:hover .material-icons {
     display: inline-flex;
     order: 1;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .Busqueda .logo {
     order: 2;
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     margin: 0 4px 0 0;
     flex-shrink: 0;
   }
 
   .Busqueda h3 {
     order: 3;
-    font-size: 0.95rem;
-    line-height: 1.1;
+    font-size: clamp(0.85rem, 3.8vw, 1.05rem);
+    line-height: 1.05;
     text-align: left;
     margin: 0 auto 0 0;
     color: #5c3d2e;
-    white-space: nowrap;
+    min-width: 0;
   }
 
   .Busqueda > li {
     display: none;
   }
 
+  /* Iconos de usuario, carrito, notificaciones y ventas */
   .Busqueda > a,
   .Busqueda .contenedor-icono-notif,
   #nav-notif-admin,
@@ -2043,24 +2031,24 @@ button.btn-borrar-comentario:hover .material-icons {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    margin: 0 2px;
+    width: 28px;
+    height: 28px;
+    margin: 0 0 0 2px !important;
     flex-shrink: 0;
   }
 
   .Busqueda > a img {
-    width: 28px;
-    height: 28px;
+    width: 26px !important;
+    height: 26px !important;
   }
 
   .Busqueda .material-icons {
-    font-size: 23px;
+    font-size: 22px;
   }
 
   .Busqueda form {
     order: 5;
-    flex-basis: 100%;
+    flex: 1 1 100%;
     width: 100%;
     max-width: 100%;
     margin: 2px 0 0 0;
@@ -2069,38 +2057,22 @@ button.btn-borrar-comentario:hover .material-icons {
   .buscador {
     width: 100%;
     max-width: none;
-    height: 36px;
+    height: 35px;
     font-size: 0.85rem;
     border-radius: 18px;
     background: #ffffff;
   }
 
-  /* Banner principal en móvil */
-  .lanzamientos {
-    width: 100%;
-    max-width: 100%;
-    height: 210px;
-    margin: 0;
-    padding: 0;
-  }
-
-  .lanzamientos img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  /* Cajón lateral desplegable estilo Amazon */
+  /* Cajón lateral desplegable */
   .cajon-lateral-amazon {
     display: flex;
     flex-direction: column;
     position: fixed;
     top: 0;
-    left: -290px;
-    width: 275px;
+    left: -300px;
+    width: 270px;
     max-width: 82vw;
-    height: 100vh;
+    height: 100dvh;
     background: #fffafa;
     z-index: 2500;
     box-shadow: 6px 0 24px rgba(92, 61, 46, 0.25);
@@ -2116,7 +2088,7 @@ button.btn-borrar-comentario:hover .material-icons {
   .cajon-cabecera-movil {
     background: #5c3d2e;
     color: #fff;
-    padding: 18px 16px;
+    padding: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2125,7 +2097,7 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .cajon-cabecera-movil span {
     font-family: "Courgette", cursive;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: #fff;
   }
 
@@ -2153,7 +2125,7 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .cajon-lista-links a {
     display: block;
-    padding: 15px 20px;
+    padding: 14px 18px;
     font-family: "Montserrat", sans-serif;
     font-weight: bold;
     font-size: 0.95rem;
@@ -2168,14 +2140,14 @@ button.btn-borrar-comentario:hover .material-icons {
   }
 
   #notificaciones-izquierda-contenedor {
-    top: 112px;
+    top: 105px;
   }
 
   /* Vista adaptativa del carrito en tarjetas */
   .carrito-contenedor {
-    padding: 16px 12px;
-    margin: 15px 10px 80px 10px;
-    width: auto;
+    padding: 15px 12px;
+    margin: 15px auto 85px auto;
+    width: calc(100% - 20px);
   }
 
   .tabla-carrito,
@@ -2196,11 +2168,11 @@ button.btn-borrar-comentario:hover .material-icons {
       "precio   cantidad"
       "total    total";
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: #ffffff;
     border: 1px solid #f2e1e1;
     border-radius: 14px;
-    padding: 14px;
+    padding: 12px;
     margin-bottom: 14px;
     box-shadow: 0 4px 12px rgba(92, 61, 46, 0.06);
   }
@@ -2210,7 +2182,6 @@ button.btn-borrar-comentario:hover .material-icons {
     padding: 0;
   }
 
-  /* 1. Imagen y nombre del producto */
   .tabla-carrito td:nth-child(1),
   .tabla-carrito td.producto-info {
     grid-area: producto;
@@ -2220,21 +2191,20 @@ button.btn-borrar-comentario:hover .material-icons {
     gap: 10px;
     width: 100%;
     padding: 0;
+    min-width: 0;
   }
 
   .tabla-carrito .img-mini {
-    width: 64px;
-    height: 64px;
+    width: 58px;
+    height: 58px;
     object-fit: cover;
     border-radius: 10px;
     margin: 0;
-    flex-shrink: 0;
   }
 
-  /* 2. Precio unitario */
   .tabla-carrito td:nth-child(2) {
     grid-area: precio;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #5d4037;
   }
 
@@ -2242,44 +2212,40 @@ button.btn-borrar-comentario:hover .material-icons {
     content: "Precio: ";
     font-weight: normal;
     color: #8d6e63;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
-  /* 3. Selector + y - */
   .tabla-carrito td:nth-child(3) {
     grid-area: cantidad;
     justify-self: end;
   }
 
-  /* 4. Subtotal del producto */
   .tabla-carrito td:nth-child(4) {
     grid-area: total;
     border-top: 1px dashed #f2e1e1;
-    padding-top: 10px;
+    padding-top: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 1rem;
+    font-size: 0.98rem;
   }
 
   .tabla-carrito td:nth-child(4)::before {
     content: "Subtotal:";
     color: #5c3d2e;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
   }
 
-  /* 5. Botón de eliminar (basurero) */
   .tabla-carrito td:nth-child(5) {
     grid-area: eliminar;
     align-self: start;
     justify-self: end;
   }
 
-  /* Resumen de pago en carrito */
   .resumen-pago {
     background: #fffafa;
-    padding: 15px;
+    padding: 14px;
     border-radius: 12px;
     border: 1px solid #f2e1e1;
     margin-top: 10px;
@@ -2294,19 +2260,36 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .total-final {
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     color: #5c3d2e;
     border-top: 1px solid #f2e1e1;
     margin-top: 6px;
     padding-top: 8px;
   }
 
-  /* Botón flotante "Mis Pedidos" ajustado para móvil */
   .btn-historial-flotante {
     bottom: 14px;
     right: 12px;
     padding: 9px 14px;
     font-size: 0.8rem;
-    box-shadow: 0 4px 12px rgba(255, 105, 180, 0.45);
+  }
+}
+
+/* Ajuste extra para teléfonos muy angostos (<= 420px) */
+@media (max-width: 420px) {
+  .tarjeta-producto {
+    flex-direction: column;
+    min-width: 84vw;
+    height: auto;
+  }
+
+  .productoI {
+    width: 100%;
+    height: 165px;
+  }
+
+  .producto-info {
+    width: 100%;
+    padding: 14px;
   }
 }
