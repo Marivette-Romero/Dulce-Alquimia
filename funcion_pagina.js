@@ -1720,7 +1720,13 @@ const nombre = String(boton.getAttribute('data-nombre') || '').trim();
                 cantidad: 1
             });
         }
-        localStorage.setItem('carritoAlquimia', JSON.stringify(carrito));
+        try {
+            localStorage.setItem('carritoAlquimia', JSON.stringify(carrito));
+        } catch (errStorage) {
+            const ultimo = carrito[carrito.length - 1];
+            if (ultimo) ultimo.imagen = 'Productos/paydelimon.png';
+            localStorage.setItem('carritoAlquimia', JSON.stringify(carrito));
+        }
         mostrarMensajeWeb(`✨ "${nombre}" se agregó a tu orden.`);
 
         if (boton.classList.contains('btn-pedir')) {
@@ -1831,9 +1837,12 @@ function renderizarCarrito() {
             const totalProducto = item.precio * item.cantidad;
             subtotal += totalProducto;
            const imgLimpia = String(item.imagen ?? '').trim();
-        const rutaImagen = (imgLimpia && imgLimpia.toLowerCase() !== 'null' && imgLimpia.toLowerCase() !== 'undefined')
-            ? imgLimpia
-            : 'Productos/paydelimon.png';
+        let rutaImagen = 'Productos/paydelimon.png';
+        if (imgLimpia && imgLimpia.toLowerCase() !== 'null' && imgLimpia.toLowerCase() !== 'undefined') {
+            rutaImagen = /^(Productos\/|Banners\/|Diseño\/|\/|https?:|data:image)/i.test(imgLimpia)
+                ? imgLimpia
+                : `Productos/${imgLimpia}`;
+        }
             const fila = document.createElement('tr');
             fila.innerHTML = `
                 <td class="producto-info">
@@ -1887,12 +1896,12 @@ function renderizarCarrito() {
             .catch(() => {});
     }
 }
-function alternarCampoDireccion() {
+window.alternarCampoDireccion = function () {
     const servicioEl = document.getElementById('checkout-servicio');
     const campoDireccion = document.getElementById('campo-direccion-entrega');
     if (!servicioEl || !campoDireccion) return;
     campoDireccion.style.display = servicioEl.value === 'domicilio' ? 'block' : 'none';
-}
+};
 function configurarEventosAcciones(carrito) {
     window.alternarCampoDireccion = () => {
         const servicio = document.getElementById('checkout-servicio').value;
