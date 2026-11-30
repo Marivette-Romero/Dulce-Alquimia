@@ -1,45 +1,16 @@
-const API_BASE = window.location.protocol === 'file:'
-    ? 'http://127.0.0.1:3000'
-    : window.location.origin;
-
+const API_BASE = window.location.protocol === 'file:'? 'http://127.0.0.1:3000': window.location.origin;
 document.addEventListener('DOMContentLoaded', () => {
-    try {
-        verificarSesionUsuario();
-        inicializarMenuMovil()
-        
-    } catch (error) {
-        console.error('Error en barra de usuario:', error);
-    }
-    inicializarBuscador();
-    inicializarEventosBotonesCatalogo();
+    try { verificarSesionUsuario(); inicializarMenuMovil()} catch (error) {console.error('Error en barra de usuario:', error);}
+    inicializarBuscador(); inicializarEventosBotonesCatalogo();
     const path = window.location.pathname;
-    if (path.includes('Dulce_Alquimia.html') || path === '/' || path.includes('index.html')) {
-        cargarElementosInicioDinamicos();
-        inicializarCarruseles();
-        
-    }
-    if (path.includes('catalogo.html')) {
-        cargarProductosDesdeBD();
-    }
-    if (path.includes('Carrito.html')) {
-        renderizarCarrito();
-    }
-    if (path.includes('Login.html')) {
-        inicializarLogin();
-    }
-    if (path.includes('Regristrese.html')) {
-        inicializarRegistro();
-    }
-    if (path.includes('sucursales.html')) {
-        inicializarMapa();
-    }
-    if (path.includes('Perfil.html')) {
-        inicializarPerfil();
-    }
-    if (path.includes('Foro.html')) {
-        inicializarForoComunidad();
-    }
-});
+    if (path.includes('Dulce_Alquimia.html') || path === '/' || path.includes('index.html')) {cargarElementosInicioDinamicos();inicializarCarruseles();}
+    if (path.includes('catalogo.html')) { cargarProductosDesdeBD();}
+    if (path.includes('Carrito.html')) {renderizarCarrito();}
+    if (path.includes('Login.html')) {inicializarLogin();}
+    if (path.includes('Regristrese.html')) {inicializarRegistro();}
+    if (path.includes('sucursales.html')) {inicializarMapa();}
+    if (path.includes('Perfil.html')) {inicializarPerfil();}
+    if (path.includes('Foro.html')) {inicializarForoComunidad();}});
 function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
     return new Promise((resolve, reject) => {
         if (!archivo) return resolve(null);
@@ -77,15 +48,12 @@ function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
         lector.readAsDataURL(archivo);
     });
 }
-
 function inicializarPerfil() {
     const usuarioLogueado = JSON.parse(localStorage.getItem('usuarioAlquimia'));
-
     if (!usuarioLogueado) {
         window.location.href = 'Login.html';
         return;
     }
-
     const inputNombre = document.getElementById('nombre-perfil');
     const inputCorreo = document.getElementById('correo-perfil');
     const btnGuardar = document.querySelector('.btn-guardar');
@@ -95,14 +63,11 @@ function inicializarPerfil() {
     const inputArchivo = document.getElementById('input-archivo-foto');
     const avatarIcono = document.getElementById('avatar-icono');
     const avatarImagen = document.getElementById('avatar-imagen');
-
     const correoReal = usuarioLogueado.email || usuarioLogueado.correo;
-
     if (inputNombre && inputCorreo) {
         inputNombre.value = usuarioLogueado.nombre || '';
         inputCorreo.value = correoReal || '';
     }
-
     let grupoPass = document.getElementById('grupo-pass-perfil');
     if (!grupoPass && inputCorreo) {
         grupoPass = document.createElement('div');
@@ -117,69 +82,54 @@ function inicializarPerfil() {
         `;
         inputCorreo.closest('div')?.insertAdjacentElement('afterend', grupoPass);
     }
-
     const fotoGuardada = localStorage.getItem('fotoPerfilAlquimia');
-
     if (fotoGuardada) {
         if (avatarIcono) avatarIcono.style.display = 'none';
-
         if (avatarImagen) {
             avatarImagen.src = fotoGuardada;
             avatarImagen.style.display = 'block';
         }
     }
-
     const esAdmin = correoReal === 'marivetteromero.1603@gmail.com';
     const tarjeta = document.querySelector('.tarjeta-perfil');
-
     if (esAdmin && tarjeta && !document.getElementById('panel-control-admin')) {
         const h2Bienvenida = tarjeta.querySelector('h2');
-
         if (h2Bienvenida) {
             h2Bienvenida.innerHTML =
                 `¡Bienvenido Admin! <span class="badge-admin-verificado">Verified Admin</span>`;
         }
-
         const panelHTML = document.createElement('div');
         panelHTML.id = 'panel-control-admin';
         panelHTML.style.cssText =
             'background:#fffbfb;border:2px dashed #C5A447;border-radius:12px;' +
             'padding:20px;margin-top:25px;font-family:"Montserrat",sans-serif;';
-
         panelHTML.innerHTML = `
             <h3 style="color:#C5A447;margin-top:0;display:flex;align-items:center;gap:8px;">
                 <span class="material-icons">admin_panel_settings</span> Panel de Contenido
             </h3>
-
             <p style="font-size:12px;color:#5d4037;margin-bottom:15px;">
                 Elige la acción que deseas hacer:
             </p>
-
             <div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;">
                 <button type="button" id="btn-tab-prod"
                     style="background:#5d4037;color:white;border:none;padding:8px 12px;border-radius:15px;cursor:pointer;font-size:11px;font-weight:bold;">
                     + Nuevo Producto
                 </button>
-
                 <button type="button" id="btn-tab-oferta"
                     style="background:#ff69b4;color:white;border:none;padding:8px 12px;border-radius:15px;cursor:pointer;font-size:11px;font-weight:bold;">
                     + Nueva Oferta
                 </button>
-
                 <button type="button" id="btn-tab-fav"
                     style="background:#C5A447;color:white;border:none;padding:8px 12px;border-radius:15px;cursor:pointer;font-size:11px;font-weight:bold;">
                     + Nuevo Favorito
                 </button>
-
                 <button type="button" id="btn-tab-banner"
                     style="background:#007bff;color:white;border:none;padding:8px 12px;border-radius:15px;cursor:pointer;font-size:11px;font-weight:bold;">
                     + Nuevo Banner
                 </button>
             </div>
-
             <form id="form-admin-cms" style="display:flex;flex-direction:column;gap:12px;">
                 <input type="hidden" id="cms-tipo" value="producto">
-
                 <div>
                     <label id="lbl-cms-nombre"
                         style="font-size:12px;font-weight:bold;color:#5d4037;display:block;margin-bottom:4px;">
@@ -188,7 +138,6 @@ function inicializarPerfil() {
                     <input type="text" id="cms-nombre" required
                         style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-family:'Montserrat';">
                 </div>
-
                 <div id="cms-bloque-valores" style="display:flex;gap:10px;">
                     <div style="flex:1;">
                         <label style="font-size:12px;font-weight:bold;color:#5d4037;display:block;margin-bottom:4px;">
@@ -197,7 +146,6 @@ function inicializarPerfil() {
                         <input type="number" id="cms-precio" step="0.01" min="0" value="0.00"
                             style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-family:'Montserrat';">
                     </div>
-
                     <div id="cms-contenedor-stock" style="flex:1;">
                         <label style="font-size:12px;font-weight:bold;color:#5d4037;display:block;margin-bottom:4px;">
                             Stock Inicial:
@@ -206,7 +154,6 @@ function inicializarPerfil() {
                             style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-family:'Montserrat';">
                     </div>
                 </div>
-
                 <div id="cms-contenedor-detalles" style="display:flex;gap:10px;">
                     <div style="flex:1;">
                         <label style="font-size:12px;font-weight:bold;color:#5d4037;display:block;margin-bottom:4px;">
@@ -217,7 +164,6 @@ function inicializarPerfil() {
                             style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;font-family:'Montserrat';">
                     </div>
                 </div>
-
                 <div id="cms-contenedor-desc">
                     <label style="font-size:12px;font-weight:bold;color:#5d4037;display:block;margin-bottom:4px;">
                         Descripción:
@@ -225,7 +171,6 @@ function inicializarPerfil() {
                     <textarea id="cms-descripcion"
                         style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;height:60px;box-sizing:border-box;resize:none;font-family:'Montserrat';"></textarea>
                 </div>
-
                 <div id="cms-contenedor-componentes-oferta"
                     style="display:none;background:#fff5f8;padding:15px;border-radius:10px;border:1px solid #ffb6c1;box-shadow:0 2px 5px rgba(255,105,180,0.08);">
 
@@ -860,7 +805,6 @@ function inicializarPerfil() {
         };
     }
 }
-
 async function cargarElementosInicioDinamicos() {
     const seccionBanners = document.querySelector('.lanzamientos');
     const carruselOfertas = document.querySelector('.carrusel-productos');
@@ -1109,7 +1053,6 @@ function inicializarCarruseles() {
         }
     }
 }
-
 window.eliminarRecursoInicio = async function(tabla, id, evento) {
     evento.stopPropagation();
     evento.preventDefault();
@@ -1139,7 +1082,6 @@ window.eliminarRecursoInicio = async function(tabla, id, evento) {
         mostrarMensajeWeb('❌ Error de conexión con el servidor.', 'error');
     }
 };
-
 function mostrarMensajeWeb(texto, tipo = 'exito') {
     let contenedor = document.getElementById('notificaciones-contenedor');
     if (!contenedor) {
@@ -1160,7 +1102,6 @@ function mostrarMensajeWeb(texto, tipo = 'exito') {
         setTimeout(() => alerta.remove(), 300);
     }, 3000);
 }
-
 function verificarSesionUsuario() {
     const usuarioActivo = JSON.parse(localStorage.getItem('usuarioAlquimia'));
     const enlaceUsuario = document.querySelector('a[href="Login.html"]') || document.querySelector('a[href="Perfil.html"]');
@@ -1261,7 +1202,6 @@ function verificarSesionUsuario() {
     }
     actualizarPuntitosRojosAlerta();
 }
-
 async function abrirModalNotificaciones(rol) {
     const usuarioActivo = JSON.parse(localStorage.getItem('usuarioAlquimia')) || {};
     const correoUser = usuarioActivo.email || usuarioActivo.correo || '';
@@ -1338,7 +1278,6 @@ async function abrirModalNotificaciones(rol) {
         }
     };
 }
-
 async function actualizarPuntitosRojosAlerta() {
     const usuarioActivo = JSON.parse(localStorage.getItem('usuarioAlquimia'));
     if (!usuarioActivo) return;
@@ -1372,16 +1311,8 @@ async function actualizarPuntitosRojosAlerta() {
         }
     } catch (err) { }
 }
-
-const normalizarTextoBusqueda = (txt) =>
-    String(txt || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-
-const CONTENIDO_ESTATICO_BUSQUEDA = [
-    {
+const normalizarTextoBusqueda = (txt) =>String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const CONTENIDO_ESTATICO_BUSQUEDA = [ {
         seccion: 'Nosotros',
         titulo: 'El Origen de la Alquimia',
         detalle: 'Repostería clásica, taller artesanal, cocina familiar, ingredientes seleccionados.',
@@ -1422,9 +1353,7 @@ const CONTENIDO_ESTATICO_BUSQUEDA = [
         detalle: 'Ubicada dentro de la plaza comercial en Mérida, Yucatán.',
         url: 'sucursales.html',
         selector: '#contenedor-mapa'
-    }
-];
-
+    }];
 async function construirIndiceGlobal() {
     if (window._indiceBusquedaGlobal) return window._indiceBusquedaGlobal;
     const indice = [...CONTENIDO_ESTATICO_BUSQUEDA];
@@ -1497,7 +1426,6 @@ async function construirIndiceGlobal() {
     window._indiceBusquedaGlobal = indice;
     return indice;
 }
-
 function irAResultadoBusqueda(item) {
     const panel = document.getElementById('panel-buscador-global');
     if (panel) panel.style.display = 'none';
@@ -1510,7 +1438,6 @@ function irAResultadoBusqueda(item) {
         window.location.href = item.url;
     }
 }
-
 function enfocarDestinoBusqueda() {
     const raw = sessionStorage.getItem('destinoBusquedaAlquimia');
     if (!raw) return;
@@ -1584,7 +1511,6 @@ function enfocarDestinoBusqueda() {
         }
     }, 150);
 }
-
 function inicializarBuscador() {
     enfocarDestinoBusqueda();
 
@@ -1683,7 +1609,6 @@ function inicializarBuscador() {
         }
     });
 }
-
 async function cargarProductosDesdeBD() {
     const contenedor = document.querySelector('.contenedor-catalogo');
     if (!contenedor) return;
@@ -1738,7 +1663,6 @@ async function cargarProductosDesdeBD() {
         inicializarEventosAdminCatalogo();
     }
 }
-
 function inicializarEventosBotonesCatalogo() {
     if (window.eventoCompraCatalogoRegistrado) return;
     window.eventoCompraCatalogoRegistrado = true;
@@ -1789,7 +1713,6 @@ function inicializarEventosBotonesCatalogo() {
         }
     });
 }
-
 function inicializarEventosAdminCatalogo() {
     const contenedor = document.querySelector('.contenedor-catalogo');
     if (!contenedor) return;
@@ -1871,7 +1794,6 @@ function inicializarEventosAdminCatalogo() {
         }
     });
 }
-
 function renderizarCarrito() {
     const cuerpoTabla = document.querySelector('.tabla-carrito tbody');
     const contenedorCarrito = document.querySelector('.carrito-contenedor');
@@ -1888,13 +1810,17 @@ function renderizarCarrito() {
     }
     cuerpoTabla.innerHTML = '';
     let subtotal = 0;
-    carrito.forEach((item, index) => {
-        const totalProducto = item.precio * item.cantidad;
-        subtotal += totalProducto;
-        const fila = document.createElement('tr');
-        fila.innerHTML = `
-            <td class="producto-info">
-                <img src="${item.imagen}" class="img-mini" alt="${item.nombre}">
+        carrito.forEach((item, index) => {
+            const totalProducto = item.precio * item.cantidad;
+            subtotal += totalProducto;
+            const rutaImagen = (item.imagen && String(item.imagen).trim() && item.imagen !== 'null')
+                ? String(item.imagen).trim()
+                : 'Productos/paydelimon.png';
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td class="producto-info">
+                    <img src="${rutaImagen}" class="img-mini" alt="${item.nombre}" onerror="this.onerror=null; this.src='Productos/paydelimon.png';">
                 <div>
                     <p class="nombre-prod" style="font-weight:bold; margin:0; color:#5c3d2e;">${item.nombre}</p>
                     <small style="color:#b17c7c;">Receta de la casa</small>
@@ -1944,7 +1870,6 @@ function renderizarCarrito() {
             .catch(() => {});
     }
 }
-
 function configurarEventosAcciones(carrito) {
     window.alternarCampoDireccion = () => {
         const servicio = document.getElementById('checkout-servicio').value;
@@ -2048,12 +1973,10 @@ function configurarEventosAcciones(carrito) {
         };
     }
 }
-
 function actualizarAlmacen(carritoActualizado) {
     localStorage.setItem('carritoAlquimia', JSON.stringify(carritoActualizado));
     renderizarCarrito();
 }
-
 function inicializarLogin() {
     const formulario = document.getElementById('formLogin');
     if (!formulario) return;
@@ -2094,7 +2017,6 @@ function inicializarLogin() {
         }
     };
 }
-
 async function inicializarRegistro() {
     const formRegistro = document.getElementById('formRegistro');
     if (!formRegistro) return;
@@ -2126,7 +2048,6 @@ async function inicializarRegistro() {
         }
     });
 }
-
 async function inicializarForoComunidad() {
     const formComentario = document.getElementById('form-comentario');
     const feed = document.querySelector('.foro-comentarios-feed');
@@ -2391,7 +2312,6 @@ async function inicializarForoComunidad() {
         }
     });
 }
-
 async function inicializarMapa() {
     if (typeof L === 'undefined' || !document.getElementById('map')) return;
     const usuarioActivo = JSON.parse(localStorage.getItem('usuarioAlquimia'));
@@ -2701,7 +2621,6 @@ async function inicializarMapa() {
 
     detectarUbicacionUsuario(map, sucursales);
 }
-
 window.abrirModalEditarSucursal = function(id, nombre, estado, lat, lng, info) {
     document.getElementById('edit-suc-id').value = id;
     document.getElementById('edit-suc-nombre').value = nombre;
@@ -2713,7 +2632,6 @@ window.abrirModalEditarSucursal = function(id, nombre, estado, lat, lng, info) {
     if (avisoReubicacion) avisoReubicacion.style.display = 'none';
     document.getElementById('modal-editar-sucursal').style.display = 'flex';
 };
-
 window.eliminarSucursalServer = async function(id, nombre) {
     if (!confirm(`¿Estás completamente segura de cerrar y eliminar la sucursal "${nombre}"?`)) return;
     try {
@@ -2730,7 +2648,6 @@ window.eliminarSucursalServer = async function(id, nombre) {
         mostrarMensajeWeb('❌ Error de conexión al eliminar sucursal.', 'error');
     }
 };
-
 function detectarUbicacionUsuario(map, sucursales) {
     if (navigator.geolocation && sucursales.length > 0) {
         navigator.geolocation.getCurrentPosition(position => {
@@ -2770,7 +2687,6 @@ function detectarUbicacionUsuario(map, sucursales) {
         });
     }
 }
-
 function lanzarNotificacionFlotanteIzquierda(texto) {
     let contenedor = document.getElementById('notificaciones-izquierda-contenedor');
     if (!contenedor) {
@@ -2792,7 +2708,6 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
         setTimeout(() => burbuja.remove(), 400);
     }, 4000);
 }
-
 // Historial de pedidos y tablero admin
 (function () {
     const API = API_BASE;
@@ -3150,7 +3065,6 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
         cargarPedidos();
     });
 })();
-
 async function registrarAlertaEnServidor(
     rolDestino,
     mensaje,
@@ -3199,7 +3113,6 @@ async function registrarAlertaEnServidor(
         return false;
     }
 }
-
 // CONTROL DE VENTAS, CONTABILIDAD Y PERSONALIZADOS (SOLO ADMIN)
 (function () {
     const API = API_BASE;
@@ -3687,6 +3600,4 @@ function inicializarMenuMovil() {
     document.getElementById('btn-cerrar-cajon').onclick = cerrarMenu;
     cajon.querySelectorAll('a').forEach(a => a.addEventListener('click', cerrarMenu));
 }
-setInterval(() => {
-    actualizarPuntitosRojosAlerta();
-}, 4000);
+setInterval(() => {actualizarPuntitosRojosAlerta();}, 4000);
