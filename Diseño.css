@@ -802,7 +802,26 @@ ul.Busqueda,
   border-radius: 15px;
   margin: 25px auto 20px auto;
   width: min(900px, calc(100% - 24px));
+  overflow-x: clip;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.carrito-contenedor h4,
+.carrito-contenedor h5,
+.carrito-contenedor p,
+.carrito-contenedor label,
+.carrito-contenedor span,
+.carrito-contenedor small {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.carrito-contenedor select,
+.carrito-contenedor input,
+.resumen-pago > div > div[style*="display:flex"] > input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .tabla-carrito {
@@ -2162,7 +2181,7 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .tabla-carrito tr {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "producto eliminar"
       "precio   cantidad"
@@ -2206,6 +2225,7 @@ button.btn-borrar-comentario:hover .material-icons {
     grid-area: precio;
     font-size: 0.88rem;
     color: #5d4037;
+    min-width: 0;
   }
 
   .tabla-carrito td:nth-child(2)::before {
@@ -2218,6 +2238,7 @@ button.btn-borrar-comentario:hover .material-icons {
   .tabla-carrito td:nth-child(3) {
     grid-area: cantidad;
     justify-self: end;
+    min-width: 0;
   }
 
   .tabla-carrito td:nth-child(4) {
@@ -2272,6 +2293,46 @@ button.btn-borrar-comentario:hover .material-icons {
     right: 12px;
     padding: 9px 14px;
     font-size: 0.8rem;
+  }
+}
+
+/* Ajuste extra para teléfonos muy angostos (<= 380px) */
+@media (max-width: 380px) {
+  .carrito-contenedor {
+    padding: 12px 8px;
+    width: calc(100% - 12px);
+  }
+
+  .tabla-carrito tr {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "producto"
+      "precio"
+      "cantidad"
+      "total"
+      "eliminar";
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .tabla-carrito td:nth-child(3),
+  .tabla-carrito td:nth-child(5) {
+    justify-self: start;
+  }
+
+  .selector-cantidad button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .selector-cantidad span {
+    width: 26px;
+    font-size: 14px;
+  }
+
+  .btn-pagar {
+    padding: 13px 10px;
+    font-size: 0.95rem;
   }
 }
 

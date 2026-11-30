@@ -1818,9 +1818,9 @@ function renderizarCarrito() {
     let carrito = JSON.parse(localStorage.getItem('carritoAlquimia')) || [];
     if (carrito.length === 0) {
         contenedorCarrito.innerHTML = `
-            <div style="text-align:center; padding: 60px; font-family:'Montserrat',sans-serif;">
+            <div style="text-align:center; padding: clamp(28px, 8vw, 60px) 14px; font-family:'Montserrat',sans-serif;"">
                 <span class="material-icons" style="font-size: 70px; color:#ff69b4;">shopping_basket</span>
-                <p style="font-size: 20px; color: #5c3d2e; font-weight:bold; margin-top:15px;">Tu carrito de Dulce Alquimia está vacío.</p>
+                <p style="font-size: clamp(1rem, 4.5vw, 1.25rem); color: #5c3d2e; font-weight:bold; margin-top:15px; ">Tu carrito de Dulce Alquimia está vacío.</p>
                 <a href="catalogo.html" style="display:inline-block; margin-top:15px; padding:12px 25px; background:#ff69b4; color:#fff; text-decoration:none; border-radius:25px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.1);">Explorar Catálogo</a>
             </div>`;
         return;
@@ -1830,10 +1830,10 @@ function renderizarCarrito() {
         carrito.forEach((item, index) => {
             const totalProducto = item.precio * item.cantidad;
             subtotal += totalProducto;
-           const imgRaw = String(item.imagen || '').trim();
-            const rutaImagen = (imgRaw && imgRaw !== 'null' && imgRaw !== 'undefined')
-                ? imgRaw
-                : 'Productos/paydelimon.png';
+           const imgLimpia = String(item.imagen ?? '').trim();
+        const rutaImagen = (imgLimpia && imgLimpia.toLowerCase() !== 'null' && imgLimpia.toLowerCase() !== 'undefined')
+            ? imgLimpia
+            : 'Productos/paydelimon.png';
             const fila = document.createElement('tr');
             fila.innerHTML = `
                 <td class="producto-info">
@@ -1886,6 +1886,12 @@ function renderizarCarrito() {
             })
             .catch(() => {});
     }
+}
+function alternarCampoDireccion() {
+    const servicioEl = document.getElementById('checkout-servicio');
+    const campoDireccion = document.getElementById('campo-direccion-entrega');
+    if (!servicioEl || !campoDireccion) return;
+    campoDireccion.style.display = servicioEl.value === 'domicilio' ? 'block' : 'none';
 }
 function configurarEventosAcciones(carrito) {
     window.alternarCampoDireccion = () => {
