@@ -1,23 +1,8 @@
 html, body /*Cuerpo de la pagina*/
-{
-  margin: 0;
-  padding: 0;
-  max-width: 100%;
-  overflow-x: clip;
-}
+{ margin: 0;padding: 0;max-width: 100%;overflow-x: clip;}
 body
-{
-  margin: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(Diseño/inicio.png);
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  font-family: "Helvetica", sans-serif;
-  color: #333;
-  -webkit-font-smoothing: antialiased; 
-  -moz-osx-font-smoothing: grayscale;
-} 
+{margin: 0;background-image: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(Diseño/inicio.png);background-position: center;background-size: cover;background-repeat: no-repeat;background-attachment: fixed;
+  font-family: "Helvetica", sans-serif; color: #333;-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;} 
 /* Barra de busqueda*/
 .logo{border-radius:100%; margin-bottom:0% ; margin-top:0%; width:100px; height:auto; }
 .Busqueda a {
@@ -68,12 +53,10 @@ ul.Busqueda,
   box-sizing: border-box;
   z-index: 1000;
 }
-
 .Busqueda > li {
   margin: 0;
   padding: 0;
 }
-
 /* Contenedor principal de banners: misma altura para todos */
 .lanzamientos {
   position: relative;
@@ -87,21 +70,18 @@ ul.Busqueda,
   box-sizing: border-box;
   background-color: transparent;
 }
-
 .lanzamientos > div {
   display: flex;
   height: 100%;
   margin: 0;
   padding: 0;
 }
-
 .lanzamientos > div > div {
   height: 100%;
   min-width: 0;
   margin: 0;
   padding: 0;
 }
-
 .lanzamientos img {
   display: block;
   width: 100%;
@@ -111,7 +91,6 @@ ul.Busqueda,
   margin: 0;
   padding: 0;
 }
-
 @media screen and (max-width: 768px) {
  @media (max-width: 768px) {
   .Busqueda {
@@ -149,11 +128,9 @@ ul.Busqueda,
 .lanzamientos .prev-banner {
   left: 16px;
 }
-
 .lanzamientos .next-banner {
   right: 16px;
 }
-
 /* Encuadre en PC: pegado arriba, amplio hacia abajo y centrado */
 @media (min-width: 769px) {
   .lanzamientos {
@@ -1425,16 +1402,16 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 6px;
+    justify-content: flex-start;
+    gap: 8px;
     padding: 8px 12px;
     background-color: #f2e1e1;
   }
 
-  /* Fila superior: hamburguesa + logo + nombre + iconos */
   .btn-hamburguesa {
     display: inline-flex;
     order: 1;
+    flex-shrink: 0;
   }
 
   .Busqueda .logo {
@@ -1442,6 +1419,7 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
     width: 44px;
     height: 44px;
     margin: 0;
+    flex-shrink: 0;
   }
 
   .Busqueda h3 {
@@ -1449,11 +1427,10 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
     font-size: 1rem;
     line-height: 1.1;
     text-align: left;
-    margin: 0 auto 0 2px;
+    margin: 0 auto 0 4px;
     color: #5c3d2e;
   }
 
-  /* Los <li> originales se ocultan en la barra móvil porque pasan al cajón */
   .Busqueda > li {
     display: none;
   }
@@ -1468,13 +1445,13 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
     align-items: center;
     justify-content: center;
     margin: 0 3px;
+    flex-shrink: 0;
   }
 
   .Busqueda .material-icons {
     font-size: 23px;
   }
 
-  /* Fila inferior: buscador ancho tipo Amazon */
   .Busqueda form {
     order: 5;
     width: 100%;
@@ -1489,7 +1466,6 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
     border-radius: 18px;
     background: #ffffff;
   }
-
   /* Cajón lateral desplegable */
   .cajon-lateral-amazon {
     display: flex;
@@ -1568,5 +1544,111 @@ button.btn-borrar-comentario:hover .material-icons {color: #ff69b4;}
 
   #notificaciones-izquierda-contenedor {
     top: 112px;
+  }
+  /* --- VISTA ADAPTATIVA DEL CARRITO EN MÓVIL --- */
+  .carrito-contenedor {
+    padding: 15px 12px;
+    margin: 15px 10px;
+    width: auto;
+  }
+
+  .tabla-carrito,
+  .tabla-carrito tbody {
+    display: block;
+    width: 100%;
+  }
+
+  /* Ocultamos los encabezados de tabla (Producto, Precio, Cantidad...) */
+  .tabla-carrito thead {
+    display: none;
+  }
+
+  /* Convertimos cada producto (tr) en una tarjeta ordenada */
+  .tabla-carrito tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "producto eliminar"
+      "precio   cantidad"
+      "total    total";
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #f2e1e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 10px rgba(92, 61, 46, 0.06);
+  }
+
+  .tabla-carrito td {
+    border: none;
+    padding: 0;
+  }
+
+  /* 1. Imagen y nombre del producto */
+  .tabla-carrito td:nth-child(1) {
+    grid-area: producto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tabla-carrito .img-mini {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    margin-right: 0;
+    flex-shrink: 0;
+  }
+
+  /* 2. Precio unitario */
+  .tabla-carrito td:nth-child(2) {
+    grid-area: precio;
+    font-size: 0.9rem;
+  }
+  .tabla-carrito td:nth-child(2)::before {
+    content: "Precio c/u: ";
+    font-weight: normal;
+    color: #8d6e63;
+    font-size: 0.8rem;
+  }
+
+  /* 3. Selector + y - */
+  .tabla-carrito td:nth-child(3) {
+    grid-area: cantidad;
+    justify-self: end;
+  }
+
+  /* 4. Total del producto */
+  .tabla-carrito td:nth-child(4) {
+    grid-area: total;
+    border-top: 1px dashed #f2e1e1;
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+  }
+  .tabla-carrito td:nth-child(4)::before {
+    content: "Subtotal producto:";
+    color: #5c3d2e;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  /* 5. Botón de eliminar (basurero) */
+  .tabla-carrito td:nth-child(5) {
+    grid-area: eliminar;
+    align-self: start;
+    justify-self: end;
+  }
+
+  /* Ajuste al botón flotante "Mis Pedidos" para que no estorbe tanto */
+  .btn-historial-flotante {
+    bottom: 18px;
+    right: 15px;
+    padding: 10px 16px;
+    font-size: 0.82rem;
   }
 }
