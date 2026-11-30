@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const path = window.location.pathname;
     if (path.includes('Dulce_Alquimia.html') || path === '/' || path.includes('index.html')) {cargarElementosInicioDinamicos();inicializarCarruseles();}
     if (path.includes('catalogo.html')) { cargarProductosDesdeBD();}
-    if (path.includes('Carrito.html')) {renderizarCarrito();}
+if (path.toLowerCase().includes('carrito.html')) {renderizarCarrito();}
     if (path.includes('Login.html')) {inicializarLogin();}
     if (path.includes('Regristrese.html')) {inicializarRegistro();}
     if (path.includes('sucursales.html')) {inicializarMapa();}
@@ -1685,15 +1685,23 @@ function inicializarEventosBotonesCatalogo() {
             return;
         }
 
-        const nombre = boton.getAttribute('data-nombre');
-        const precio = parseFloat(boton.getAttribute('data-precio'));
-        const imagen = boton.getAttribute('data-imagen');
+        const nombre = String(boton.getAttribute('data-nombre') || '').trim();
+        const precio = parseFloat(boton.getAttribute('data-precio')) || 0;
+        const tarjeta = boton.closest('.producto, .tarjeta-producto');
+        const imgTarjeta = tarjeta ? tarjeta.querySelector('img')?.getAttribute('src') : '';
+        const imagen = String(boton.getAttribute('data-imagen') || imgTarjeta || 'Productos/paydelimon.png').trim();
 
+        const claveNombre = nombre.toLowerCase();
         let carrito = JSON.parse(localStorage.getItem('carritoAlquimia')) || [];
-        const productoExistente = carrito.find(item => item.nombre === nombre);
+        const productoExistente = carrito.find(
+            item => String(item.nombre || '').trim().toLowerCase() === claveNombre
+        );
 
         if (productoExistente) {
-            productoExistente.cantidad += 1;
+            productoExistente.cantidad = Number(productoExistente.cantidad || 1) + 1;
+            if (!productoExistente.imagen && imagen) {
+                productoExistente.imagen = imagen;
+            }
         } else {
             carrito.push({
                 nombre: nombre,
@@ -1709,7 +1717,7 @@ function inicializarEventosBotonesCatalogo() {
         if (boton.classList.contains('btn-pedir')) {
             setTimeout(() => {
                 window.location.href = 'Carrito.html';
-            }, 700);
+            }, 250);
         }
     });
 }
@@ -1813,7 +1821,7 @@ function renderizarCarrito() {
         carrito.forEach((item, index) => {
             const totalProducto = item.precio * item.cantidad;
             subtotal += totalProducto;
-            const rutaImagen = (item.imagen && String(item.imagen).trim() && item.imagen !== 'null')
+           const rutaImagen = (item.imagen && String(item.imagen).trim() && item.imagen !== 'null')
                 ? String(item.imagen).trim()
                 : 'Productos/paydelimon.png';
 
