@@ -2169,18 +2169,26 @@ button.btn-borrar-comentario:hover .material-icons {
 
 @media (max-width: 1090px) {
   .carrito-contenedor {
-    padding: 15px 12px !important;
-    margin: 15px auto 85px auto !important;
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    padding: 14px 12px !important;
+    margin: 16px auto 95px auto !important;
     width: calc(100% - 20px) !important;
     max-width: 100% !important;
+    border-radius: 16px !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
+  }
+
+  .tabla-scroll {
+    width: 100% !important;
+    overflow-x: visible !important;
   }
 
   .tabla-carrito,
   .tabla-carrito tbody {
     display: block !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
 
   .tabla-carrito thead {
@@ -2189,22 +2197,22 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .tabla-carrito tbody tr {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 40px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
     grid-template-areas:
       "producto eliminar"
       "precio   cantidad"
       "total    total" !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 12px 10px !important;
     background: #ffffff !important;
     border: 1px solid #f2e1e1 !important;
     border-radius: 14px !important;
-    padding: 12px !important;
+    padding: 14px !important;
     margin-bottom: 14px !important;
     box-shadow: 0 4px 12px rgba(92, 61, 46, 0.06) !important;
-    box-sizing: border-box !important;
     width: 100% !important;
     min-width: 0 !important;
+    box-sizing: border-box !important;
   }
 
   .tabla-carrito tbody td,
@@ -2214,7 +2222,8 @@ button.btn-borrar-comentario:hover .material-icons {
     margin: 0 !important;
     width: auto !important;
     min-width: 0 !important;
-    overflow-wrap: anywhere !important;
+    background: transparent !important;
+    white-space: normal !important;
   }
 
   .tabla-carrito tbody td:nth-child(1),
@@ -2224,18 +2233,12 @@ button.btn-borrar-comentario:hover .material-icons {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 10px !important;
-  }
-
-  .tabla-carrito tbody td:nth-child(1) * {
-    min-width: 0 !important;
-    overflow-wrap: break-word !important;
-    word-break: break-word !important;
+    gap: 12px !important;
   }
 
   .tabla-carrito .img-mini {
-    width: 58px !important;
-    height: 58px !important;
+    width: 62px !important;
+    height: 62px !important;
     object-fit: cover !important;
     border-radius: 10px !important;
     margin-right: 0 !important;
@@ -2244,14 +2247,14 @@ button.btn-borrar-comentario:hover .material-icons {
 
   .tabla-carrito tbody td:nth-child(2) {
     grid-area: precio !important;
-    font-size: 0.88rem !important;
+    font-size: 0.92rem !important;
     color: #5d4037 !important;
   }
 
   .tabla-carrito tbody td:nth-child(2)::before {
     content: "Precio: ";
     color: #8d6e63;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 
   .tabla-carrito tbody td:nth-child(3) {
@@ -2262,18 +2265,20 @@ button.btn-borrar-comentario:hover .material-icons {
   .tabla-carrito tbody td:nth-child(4) {
     grid-area: total !important;
     border-top: 1px dashed #f2e1e1 !important;
-    padding-top: 8px !important;
+    padding-top: 10px !important;
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    font-size: 0.98rem !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    color: #ff69b4 !important;
   }
 
   .tabla-carrito tbody td:nth-child(4)::before {
     content: "Subtotal:";
     color: #5c3d2e;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
   }
 
   .tabla-carrito tbody td:nth-child(5) {
@@ -2287,35 +2292,16 @@ button.btn-borrar-comentario:hover .material-icons {
     width: 36px !important;
     height: 36px !important;
     min-width: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border-radius: 8px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #fff0f0 !important;
-    border-radius: 50% !important;
-    padding: 0 !important;
   }
 }
 
-/* Ajuste extra para teléfonos muy angostos (<= 380px) */
-@media (max-width: 380px) {
-  .carrito-contenedor {
-    padding: 12px 8px;
-    width: 100%;
-  }
-  .tabla-carrito tr {
-    grid-template-columns: minmax(0, 1fr) 36px;
-    padding: 10px;
-    gap: 8px;
-  }
-  .tabla-carrito td:nth-child(3) {
-    justify-self: end;
-  }
-  .tabla-carrito td:nth-child(5) {
-    justify-self: end;
-  }
-}
-
-/* Ajuste extra para teléfonos muy angostos (<= 420px) */
 @media (max-width: 420px) {
   .tarjeta-producto {
     flex-direction: column;
@@ -2331,56 +2317,5 @@ button.btn-borrar-comentario:hover .material-icons {
   .producto-info {
     width: 100%;
     padding: 14px;
-  }
-}
-.tabla-scroll {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-@media (max-width: 900px) {
-  .carrito-contenedor {
-    width: calc(100% - 16px) !important;
-    padding: 12px !important;
-    overflow-x: hidden !important;
-  }
-
-  .tabla-scroll .tabla-carrito {
-    display: table !important;
-    width: 100% !important;
-    min-width: 540px !important;
-    border-collapse: collapse !important;
-  }
-
-  .tabla-scroll .tabla-carrito thead {
-    display: table-header-group !important;
-  }
-
-  .tabla-scroll .tabla-carrito tbody {
-    display: table-row-group !important;
-  }
-
-  .tabla-scroll .tabla-carrito tr {
-    display: table-row !important;
-  }
-
-  .tabla-scroll .tabla-carrito th,
-  .tabla-scroll .tabla-carrito td {
-    display: table-cell !important;
-    padding: 10px 8px !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-  }
-
-  .tabla-scroll .tabla-carrito td.producto-info {
-    white-space: normal !important;
-    min-width: 160px;
-  }
-
-  .tabla-scroll .img-mini {
-    width: 48px !important;
-    height: 48px !important;
-    margin-right: 8px !important;
   }
 }

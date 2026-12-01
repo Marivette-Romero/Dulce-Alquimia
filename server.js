@@ -882,4 +882,13 @@ app.post('/api/contabilidad/gastos', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+app.use(express.static(__dirname, {
+  etag: false,
+  lastModified: false,
+  setHeaders: (res, path) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+}));
 app.listen(PORT, () => {console.log(`SERVIDOR DULCE ALQUIMIA CORRIENDO EN EL PUERTO ${PORT}`);});
