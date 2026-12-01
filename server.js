@@ -35,10 +35,11 @@ app.get('/api/productos', async (req, res) => {
 });
 app.post('/api/registrar', async (req, res) => {
     const { nombre, email, contrasena } = req.body;
+    const client = await pool.connect();
     try {
         const correoNormalizado = String(email || '').trim().toLowerCase();
-        const verificarUser = await pool.query(
-            'SELECT 1 FROM usuarios WHERE LOWER(correo) = LOWER($1)',
+        const verificarUser = await client.query(
+            'SELECT 1 FROM usuarios WHERE LOWER(BTRIM(correo)) = $1',
             [correoNormalizado]
         );
 
@@ -46,18 +47,34 @@ app.post('/api/registrar', async (req, res) => {
             return res.status(400).json({ error: 'Este correo ya está registrado.' });
         }
 
+        await client.query('BEGIN');
+
+        // Limpia cualquier historial o alerta huérfana previa de ese correo
+        await client.query(
+            'DELETE FROM pedidos WHERE LOWER(BTRIM(correocliente)) = $1',
+            [correoNormalizado]
+        );
+        await client.query(
+            'DELETE FROM alertassistema WHERE LOWER(BTRIM(COALESCE(emailusuario, \'\'))) = $1 OR LOWER(BTRIM(COALESCE(generadopor, \'\'))) = $1',
+            [correoNormalizado]
+        );
+
         const hashContrasena = await bcrypt.hash(String(contrasena || ''), 10);
-        const idRes = await pool.query('SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM usuarios');
+        const idRes = await client.query('SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM usuarios');
         const nextId = Number(idRes.rows[0].next_id) || 1;
 
-        await pool.query(
+        await client.query(
             'INSERT INTO usuarios (id, nombre, correo, contrasena) VALUES ($1, $2, $3, $4)',
             [nextId, nombre, correoNormalizado, hashContrasena]
         );
 
+        await client.query('COMMIT');
         res.status(201).json({ exito: true });
     } catch (error) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         res.status(500).json({ error: error.message });
+    } finally {
+        client.release();
     }
 });
 app.post('/api/login', async (req, res) => {
@@ -136,47 +153,54 @@ app.put('/api/perfil/actualizar', async (req, res) => {
 app.delete('/api/perfil/eliminar', async (req, res) => {
     const { email } = req.body;
     const correoNormalizado = String(email || '').trim().toLowerCase();
+
+    if (!correoNormalizado) {
+        return res.status(400).json({ error: 'Correo no válido.' });
+    }
+
     const client = await pool.connect();
 
     try {
         await client.query('BEGIN');
 
-        // 1. Obtener nombre del usuario antes de borrarlo para limpiar también sus comentarios del foro
+        // 1. Buscar usuario si existe; si no existe, igual limpiamos toda su actividad por correo
         const userRes = await client.query(
-            'SELECT nombre FROM usuarios WHERE LOWER(correo) = LOWER($1)',
+            'SELECT nombre FROM usuarios WHERE LOWER(BTRIM(correo)) = $1',
             [correoNormalizado]
         );
-        const nombreUsuario = userRes.rows[0]?.nombre || '';
+        const nombreUsuario = String(userRes.rows[0]?.nombre || '').trim();
 
-        // 2. Eliminar todos los pedidos del cliente (desaparecen también del panel de admin)
+        // 2. Eliminar todos los pedidos del correo
         await client.query(
-            'DELETE FROM pedidos WHERE LOWER(correocliente) = LOWER($1)',
+            'DELETE FROM pedidos WHERE LOWER(BTRIM(correocliente)) = $1',
             [correoNormalizado]
         );
 
-        // 3. Eliminar todas las alertas asociadas o generadas por ese cliente
+        // 3. Eliminar todas las alertas asociadas o generadas por ese correo
         await client.query(
-            'DELETE FROM alertassistema WHERE LOWER(emailusuario) = LOWER($1) OR LOWER(generadopor) = LOWER($1)',
+            `DELETE FROM alertassistema
+             WHERE LOWER(BTRIM(COALESCE(emailusuario, ''))) = $1
+                OR LOWER(BTRIM(COALESCE(generadopor, ''))) = $1`,
             [correoNormalizado]
         );
 
-        // 4. Eliminar sus comentarios y respuestas en el foro (si tenía)
+        // 4. Eliminar comentarios y respuestas del foro si encontramos el nombre del usuario
         if (nombreUsuario) {
             await client.query(
                 `DELETE FROM fororespuestas
-                 WHERE LOWER(nombre) = LOWER($1)
-                    OR idpadre IN (SELECT id FROM forocomentarios WHERE LOWER(nombre) = LOWER($1))`,
+                 WHERE LOWER(BTRIM(nombre)) = LOWER(BTRIM($1))
+                    OR idpadre IN (SELECT id FROM forocomentarios WHERE LOWER(BTRIM(nombre)) = LOWER(BTRIM($1)))`,
                 [nombreUsuario]
             );
             await client.query(
-                'DELETE FROM forocomentarios WHERE LOWER(nombre) = LOWER($1)',
+                'DELETE FROM forocomentarios WHERE LOWER(BTRIM(nombre)) = LOWER(BTRIM($1))',
                 [nombreUsuario]
             );
         }
 
-        // 5. Eliminar la cuenta de usuario
+        // 5. Eliminar la cuenta si existía en usuarios
         await client.query(
-            'DELETE FROM usuarios WHERE LOWER(correo) = LOWER($1)',
+            'DELETE FROM usuarios WHERE LOWER(BTRIM(correo)) = $1',
             [correoNormalizado]
         );
 

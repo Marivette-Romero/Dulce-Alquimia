@@ -774,21 +774,37 @@ function inicializarPerfil() {
                         body: JSON.stringify({ email: correoReal })
                     });
 
-                    if (res.ok) {
-                        mostrarMensajeWeb(
-                            '🗑️ Tu cuenta ha sido eliminada correctamente.',
-                            'error'
-                        );
+                   if (res.ok) {
+    mostrarMensajeWeb(
+        '🗑️ Tu cuenta y toda su actividad han sido eliminadas.',
+        'error'
+    );
 
-                        localStorage.removeItem('usuarioAlquimia');
-                        localStorage.removeItem('fotoPerfilAlquimia');
-                        localStorage.removeItem('carritoAlquimia');
-                        localStorage.removeItem('ultimaAlerta_cliente');
-                        localStorage.removeItem('ultimaAlerta_admin');
+    const correoLimpio = String(correoReal || '').trim().toLowerCase();
+    const nombreLimpio = String(usuarioLogueado.nombre || '').trim().toLowerCase();
 
-                        setTimeout(() => {
-                            window.location.href = 'Dulce_Alquimia.html';
-                        }, 1500);
+    localStorage.removeItem('usuarioAlquimia');
+    localStorage.removeItem('fotoPerfilAlquimia');
+    localStorage.removeItem('carritoAlquimia');
+    localStorage.removeItem('ultimaAlerta_cliente');
+    localStorage.removeItem('ultimaAlerta_admin');
+    if (correoLimpio) {
+        localStorage.removeItem(`ultimaAlerta_cliente_${correoLimpio}`);
+        localStorage.removeItem(`ultimaAlerta_admin_${correoLimpio}`);
+    }
+
+    if (nombreLimpio) {
+        const locales = JSON.parse(localStorage.getItem('foroAlquimiaHibrido')) || [];
+        const filtrados = locales.filter(
+            c => String(c.nombre || '').trim().toLowerCase() !== nombreLimpio
+        );
+        localStorage.setItem('foroAlquimiaHibrido', JSON.stringify(filtrados));
+    }
+
+    setTimeout(() => {
+        window.location.href = 'Dulce_Alquimia.html';
+    }, 1500);
+
                     } else {
                         mostrarMensajeWeb(
                             '❌ Error al intentar eliminar la cuenta del servidor.',
@@ -1363,13 +1379,18 @@ async function construirIndiceGlobal() {
         if (resProd.ok) {
             const prods = await resProd.json();
             prods.forEach(p => {
-                indice.push({
-                    seccion: 'Catálogo',
-                    titulo: p.Nombre,
-                    detalle: `${p.Descripcion || 'Postre artesanal'} · $${parseFloat(p.Precio).toFixed(2)}`,
-                    url: 'catalogo.html',
-                    textoObjetivo: p.Nombre
-                });
+                const nombreProd = p.Nombre || p.nombre || '';
+                const descProd = p.Descripcion || p.descripcion || 'Postre artesanal';
+                const precioProd = parseFloat(p.Precio ?? p.precio ?? 0).toFixed(2);
+                if (nombreProd) {
+                    indice.push({
+                        seccion: 'Catálogo',
+                        titulo: nombreProd,
+                        detalle: `${descProd} · $${precioProd}`,
+                        url: 'catalogo.html',
+                        textoObjetivo: nombreProd
+                    });
+                }
             });
         }
     } catch (e) {
@@ -1397,7 +1418,7 @@ async function construirIndiceGlobal() {
                 indice.push({
                     seccion: esOferta ? 'Inicio · Ofertas' : 'Inicio · Favoritos',
                     titulo: i.nombre,
-                    detalle: `${i.descripcion || (esOferta ? 'Oferta de temporada' : 'Favorito de la casa')} · $${parseFloat(i.precio).toFixed(2)}`,
+                    detalle: `${i.descripcion || (esOferta ? 'Oferta de temporada' : 'Favorito de la casa')} · $${parseFloat(i.precio || 0).toFixed(2)}`,
                     url: 'Dulce_Alquimia.html',
                     tipoCarrusel: esOferta ? 'oferta' : 'favorito',
                     textoObjetivo: i.nombre
@@ -1427,24 +1448,41 @@ async function construirIndiceGlobal() {
     return indice;
 }
 function irAResultadoBusqueda(item) {
-    const panel = document.getElementById('panel-buscador-global');
-    if (panel) panel.style.display = 'none';
+    document.querySelectorAll('.panel-buscador-global, #panel-buscador-global').forEach(panel => {
+        panel.style.display = 'none';
+    });
 
-    sessionStorage.setItem('destinoBusquedaAlquimia', JSON.stringify(item));
-    const paginaActual = window.location.pathname.split('/').pop() || 'Dulce_Alquimia.html';
-    if (paginaActual === item.url) {
+    sessionStorage.setItem('destinoBusquedaAlquimia', JSON.stringify({
+        ...item,
+        _ts: Date.now()
+    }));
+
+    const nombreArchivoActual = decodeURIComponent(window.location.pathname.split('/').pop() || 'Dulce_Alquimia.html').toLowerCase();
+    const nombreArchivoDestino = decodeURIComponent((item.url || '').split('/').pop() || '').toLowerCase();
+
+    if (nombreArchivoActual === nombreArchivoDestino) {
         enfocarDestinoBusqueda();
     } else {
         window.location.href = item.url;
     }
 }
+
 function enfocarDestinoBusqueda() {
     const raw = sessionStorage.getItem('destinoBusquedaAlquimia');
     if (!raw) return;
-    sessionStorage.removeItem('destinoBusquedaAlquimia');
 
     let destino;
-    try { destino = JSON.parse(raw); } catch { return; }
+    try {
+        destino = JSON.parse(raw);
+    } catch {
+        sessionStorage.removeItem('destinoBusquedaAlquimia');
+        return;
+    }
+
+    if (destino._ts && Date.now() - destino._ts > 15000) {
+        sessionStorage.removeItem('destinoBusquedaAlquimia');
+        return;
+    }
 
     let intentos = 0;
     const buscarElemento = setInterval(() => {
@@ -1469,6 +1507,7 @@ function enfocarDestinoBusqueda() {
 
         if (elemento) {
             clearInterval(buscarElemento);
+            sessionStorage.removeItem('destinoBusquedaAlquimia');
 
             const contenedorHorizontal = elemento.closest('.carrusel-productos');
             if (contenedorHorizontal) {
@@ -1492,7 +1531,10 @@ function enfocarDestinoBusqueda() {
                 }
             }
 
-            elemento.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+                elemento.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 80);
+
             const bordeOriginal = elemento.style.boxShadow;
             const transicionOriginal = elemento.style.transition;
             elemento.style.transition = 'box-shadow 0.4s ease, transform 0.3s ease';
@@ -1506,107 +1548,159 @@ function enfocarDestinoBusqueda() {
                 }
                 setTimeout(() => { elemento.style.transition = transicionOriginal; }, 400);
             }, 2600);
-        } else if (intentos >= 20) {
+        } else if (intentos >= 40) {
             clearInterval(buscarElemento);
+            sessionStorage.removeItem('destinoBusquedaAlquimia');
         }
     }, 150);
 }
+
 function inicializarBuscador() {
     enfocarDestinoBusqueda();
 
-    const inputBuscar = document.querySelector('.buscador');
-    const formulario = inputBuscar ? inputBuscar.closest('form') : null;
-    if (!inputBuscar || !formulario) return;
+    const inputs = Array.from(document.querySelectorAll('.buscador'));
+    if (!inputs.length) return;
 
-    formulario.style.position = 'relative';
+    const conectores = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'con', 'sin', 'y', 'o', 'a', 'en', 'para', 'por']);
 
-    let panelResultados = document.getElementById('panel-buscador-global');
-    if (!panelResultados) {
-        panelResultados = document.createElement('div');
-        panelResultados.id = 'panel-buscador-global';
-        panelResultados.style.cssText =
-            'display:none; position:absolute; top:115%; left:0; width:340px; max-width:85vw; max-height:360px;' +
-            'overflow-y:auto; background:#fff; border:2px solid #f4e7e6; border-radius:14px;' +
-            'box-shadow:0 12px 30px rgba(92,61,46,0.18); z-index:99999; font-family:"Montserrat",sans-serif; padding:8px;';
-        formulario.appendChild(panelResultados);
-    }
+    inputs.forEach((inputBuscar, idxInput) => {
+        const formulario = inputBuscar.closest('form');
+        if (!formulario || formulario.dataset.buscadorListo === '1') return;
+        formulario.dataset.buscadorListo = '1';
 
-    let resultadosActuales = [];
+        formulario.style.position = 'relative';
+        formulario.style.overflow = 'visible';
 
-    const filtrarYMostrar = async (terminoRaw) => {
-        const termino = normalizarTextoBusqueda(terminoRaw);
-        if (!termino) {
-            panelResultados.style.display = 'none';
-            resultadosActuales = [];
-            return;
+        let panelResultados = formulario.querySelector('.panel-buscador-global');
+        if (!panelResultados) {
+            panelResultados = document.createElement('div');
+            panelResultados.className = 'panel-buscador-global';
+            panelResultados.id = idxInput === 0 ? 'panel-buscador-global' : `panel-buscador-global-${idxInput}`;
+            panelResultados.style.cssText =
+                'display:none; position:fixed; top:auto; left:50%; transform:translateX(-50%); width:min(360px, 92vw); max-height:340px;' +
+                'overflow-y:auto; background:#fff; border:2px solid #f4e7e6; border-radius:14px;' +
+                'box-shadow:0 12px 30px rgba(92,61,46,0.22); z-index:999999; font-family:"Montserrat",sans-serif; padding:8px;';
+            document.body.appendChild(panelResultados);
         }
 
-        const indice = await construirIndiceGlobal();
-        const palabras = termino.split(/\s+/).filter(Boolean);
+        const posicionarPanel = () => {
+            const rect = inputBuscar.getBoundingClientRect();
+            const anchoPanel = Math.min(360, window.innerWidth - 20);
+            let leftPos = rect.left;
+            if (leftPos + anchoPanel > window.innerWidth - 10) {
+                leftPos = window.innerWidth - anchoPanel - 10;
+            }
+            if (leftPos < 10) leftPos = 10;
 
-        resultadosActuales = indice.filter(item => {
-            const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
-            return palabras.every(p => textoCompleto.includes(p));
-        });
+            panelResultados.style.transform = 'none';
+            panelResultados.style.width = `${anchoPanel}px`;
+            panelResultados.style.left = `${leftPos}px`;
+            panelResultados.style.top = `${Math.min(rect.bottom + 8, window.innerHeight - 220)}px`;
+        };
 
-        if (resultadosActuales.length === 0) {
-            panelResultados.innerHTML = `
-                <div style="padding:14px; text-align:center; color:#8d6e63; font-size:13px;">
-                    No encontramos coincidencias para "<strong>${terminoRaw}</strong>".
-                </div>`;
-            panelResultados.style.display = 'block';
-            return;
-        }
+        let resultadosActuales = [];
 
-        panelResultados.innerHTML = resultadosActuales.slice(0, 12).map((item, idx) => `
-            <div class="item-resultado-global" data-idx="${idx}"
-                style="padding:10px 12px; border-radius:10px; cursor:pointer; border-bottom:1px solid #faf0f0; transition:background 0.2s;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                    <strong style="color:#5c3d2e; font-size:13px;">${item.titulo}</strong>
-                    <span style="background:#fff0f6; color:#ff69b4; font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px;">
-                        ${item.seccion}
-                    </span>
+        const filtrarYMostrar = async (terminoRaw) => {
+            const termino = normalizarTextoBusqueda(terminoRaw);
+            if (!termino) {
+                panelResultados.style.display = 'none';
+                resultadosActuales = [];
+                return;
+            }
+
+            const indice = await construirIndiceGlobal();
+            const palabras = termino.split(/\s+/).filter(Boolean);
+            const palabrasClave = palabras.filter(p => !conectores.has(p));
+            const terminosEvaluar = palabrasClave.length > 0 ? palabrasClave : palabras;
+
+            const exactos = indice.filter(item => {
+                const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
+                return palabras.every(p => textoCompleto.includes(p));
+            });
+
+            const flexibles = exactos.length > 0
+                ? exactos
+                : indice.filter(item => {
+                    const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
+                    return terminosEvaluar.every(p => textoCompleto.includes(p));
+                });
+
+            resultadosActuales = flexibles.length > 0
+                ? flexibles
+                : indice.filter(item => {
+                    const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
+                    return terminosEvaluar.some(p => textoCompleto.includes(p));
+                });
+
+            posicionarPanel();
+
+            if (resultadosActuales.length === 0) {
+                panelResultados.innerHTML = `
+                    <div style="padding:14px; text-align:center; color:#8d6e63; font-size:13px;">
+                        No encontramos coincidencias para "<strong>${terminoRaw}</strong>".
+                    </div>`;
+                panelResultados.style.display = 'block';
+                return;
+            }
+
+            panelResultados.innerHTML = resultadosActuales.slice(0, 12).map((item, idx) => `
+                <div class="item-resultado-global" data-idx="${idx}"
+                    style="padding:10px 12px; border-radius:10px; cursor:pointer; border-bottom:1px solid #faf0f0; transition:background 0.2s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px;">
+                        <strong style="color:#5c3d2e; font-size:13px;">${item.titulo}</strong>
+                        <span style="background:#fff0f6; color:#ff69b4; font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; flex-shrink:0;">
+                            ${item.seccion}
+                        </span>
+                    </div>
+                    <p style="margin:0; font-size:11.5px; color:#7d665e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        ${item.detalle}
+                    </p>
                 </div>
-                <p style="margin:0; font-size:11.5px; color:#7d665e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    ${item.detalle}
-                </p>
-            </div>
-        `).join('');
+            `).join('');
 
-        panelResultados.style.display = 'block';
+            panelResultados.style.display = 'block';
 
-        panelResultados.querySelectorAll('.item-resultado-global').forEach(el => {
-            el.onmouseenter = () => { el.style.background = '#fff5f8'; };
-            el.onmouseleave = () => { el.style.background = 'transparent'; };
-            el.onclick = () => {
-                const elegido = resultadosActuales[Number(el.dataset.idx)];
-                if (elegido) irAResultadoBusqueda(elegido);
-            };
+            panelResultados.querySelectorAll('.item-resultado-global').forEach(el => {
+                el.onmouseenter = () => { el.style.background = '#fff5f8'; };
+                el.onmouseleave = () => { el.style.background = 'transparent'; };
+                const seleccionar = (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const elegido = resultadosActuales[Number(el.dataset.idx)];
+                    if (elegido) irAResultadoBusqueda(elegido);
+                };
+                el.onclick = seleccionar;
+                el.ontouchend = seleccionar;
+            });
+        };
+
+        inputBuscar.addEventListener('input', (e) => {
+            filtrarYMostrar(e.target.value);
         });
-    };
 
-    inputBuscar.addEventListener('input', (e) => {
-        filtrarYMostrar(e.target.value);
-    });
+        inputBuscar.addEventListener('focus', () => {
+            if (inputBuscar.value.trim()) filtrarYMostrar(inputBuscar.value);
+        });
 
-    inputBuscar.addEventListener('focus', () => {
-        if (inputBuscar.value.trim()) filtrarYMostrar(inputBuscar.value);
-    });
+        window.addEventListener('resize', () => {
+            if (panelResultados.style.display === 'block') posicionarPanel();
+        });
 
-    formulario.onsubmit = async (e) => {
-        e.preventDefault();
-        if (!resultadosActuales.length && inputBuscar.value.trim()) {
-            await filtrarYMostrar(inputBuscar.value);
-        }
-        if (resultadosActuales.length > 0) {
-            irAResultadoBusqueda(resultadosActuales[0]);
-        }
-    };
+        formulario.onsubmit = async (e) => {
+            e.preventDefault();
+            if (!resultadosActuales.length && inputBuscar.value.trim()) {
+                await filtrarYMostrar(inputBuscar.value);
+            }
+            if (resultadosActuales.length > 0) {
+                irAResultadoBusqueda(resultadosActuales[0]);
+            }
+        };
 
-    document.addEventListener('click', (e) => {
-        if (!formulario.contains(e.target)) {
-            panelResultados.style.display = 'none';
-        }
+        document.addEventListener('click', (e) => {
+            if (!formulario.contains(e.target) && !panelResultados.contains(e.target)) {
+                panelResultados.style.display = 'none';
+            }
+        });
     });
 }
 async function cargarProductosDesdeBD() {
