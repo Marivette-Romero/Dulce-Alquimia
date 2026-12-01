@@ -2,34 +2,19 @@ const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
-
 let compression = null;
-try {
-    compression = require('compression');
-    app.use(compression());
-} catch (e) {
-    console.warn('Módulo compression no instalado; omitiendo compresión HTTP.');
-}
+try {compression = require('compression');app.use(compression());} catch (e) { console.warn('Módulo compression no instalado; omitiendo compresión HTTP.');}
 app.use(express.static(__dirname, { maxAge: '7d' }));
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
-
-// Usa DATABASE_URL en entorno/producción o la cadena local por defecto si la defines
 const connectionString = process.env.DATABASE_URL || '';
-
-const pool = new Pool({
-    connectionString,
-    ssl: connectionString ? { rejectUnauthorized: false } : false
-});
-
+const pool = new Pool({connectionString,ssl: connectionString ? { rejectUnauthorized: false } : false});
 function esHashBcrypt(valor) {
     return typeof valor === 'string' && /^\$2[aby]\$\d{2}\$/.test(valor);
 }
-
 app.get('/api/productos', async (req, res) => {
     try {
         const resultado = await pool.query('SELECT * FROM producto ORDER BY id_producto ASC');
@@ -48,7 +33,6 @@ app.get('/api/productos', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/registrar', async (req, res) => {
     const { nombre, email, contrasena } = req.body;
     try {
@@ -76,7 +60,6 @@ app.post('/api/registrar', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/login', async (req, res) => {
     const { email, contrasena } = req.body;
     try {
@@ -123,7 +106,6 @@ app.post('/api/login', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.put('/api/perfil/actualizar', async (req, res) => {
     const { email, nombre, contrasena, foto } = req.body;
     try {
@@ -151,7 +133,6 @@ app.put('/api/perfil/actualizar', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/perfil/eliminar', async (req, res) => {
     const { email } = req.body;
     const correoNormalizado = String(email || '').trim().toLowerCase();
@@ -325,7 +306,6 @@ app.post('/api/carrito/comprar', async (req, res) => {
         client.release();
     }
 });
-
 app.get('/api/pedidos', async (req, res) => {
     try {
         const correo = String(req.query.correo || '').trim();
@@ -400,7 +380,6 @@ app.put('/api/pedidos/estado', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/alertas', async (req, res) => {
     const rol = String(req.query.rol || '').trim().toLowerCase();
     const email = String(req.query.email || '').trim().toLowerCase();
@@ -431,7 +410,6 @@ app.get('/api/alertas', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/alertas/vaciar', async (req, res) => {
     const rol = String(req.body.rol || '').trim().toLowerCase();
     const email = String(req.body.email || '').trim().toLowerCase();
@@ -452,7 +430,6 @@ app.delete('/api/alertas/vaciar', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.put('/api/pedidos/ocultar-admin', async (req, res) => {
     const { idPedido } = req.body;
     try {
@@ -465,7 +442,6 @@ app.put('/api/pedidos/ocultar-admin', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 async function devolverStock(client, nombre, cantidad) {
     const prod = await client.query(
         'SELECT id_producto FROM producto WHERE LOWER(BTRIM(nombre)) = LOWER(BTRIM($1))',
@@ -498,7 +474,6 @@ async function devolverStock(client, nombre, cantidad) {
         }
     }
 }
-
 function leerArticulos(pedido) {
     if (pedido.detalle) {
         try {
@@ -517,7 +492,6 @@ function leerArticulos(pedido) {
     }
     return items;
 }
-
 app.put('/api/pedidos/cancelar', async (req, res) => {
     const { idPedido, correo } = req.body;
     const client = await pool.connect();
@@ -579,7 +553,6 @@ app.put('/api/pedidos/cancelar', async (req, res) => {
         client.release();
     }
 });
-
 app.post('/api/admin/nuevo-producto', async (req, res) => {
     const { nombre, precio, descripcion, stock, imagen } = req.body;
     try {
@@ -594,7 +567,6 @@ app.post('/api/admin/nuevo-producto', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.put('/api/admin/actualizar-producto', async (req, res) => {
     const { id, nombre, precio, descripcion, stock } = req.body;
     try {
@@ -609,7 +581,6 @@ app.put('/api/admin/actualizar-producto', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/admin/nuevo-oferta', async (req, res) => {
     const { nombre, precio, descripcion, detalles, imagen, componentesOferta } = req.body;
     try {
@@ -629,7 +600,6 @@ app.post('/api/admin/nuevo-oferta', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/admin/nuevo-favorito', async (req, res) => {
     const { nombre, precio, imagen } = req.body;
     try {
@@ -646,7 +616,6 @@ app.post('/api/admin/nuevo-favorito', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/admin/nuevo-banner', async (req, res) => {
     const { nombre, imagen } = req.body;
     try {
@@ -662,7 +631,6 @@ app.post('/api/admin/nuevo-banner', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/contenido-inicio', async (req, res) => {
     try {
         const resultado = await pool.query('SELECT * FROM contenido_inicio ORDER BY id ASC');
@@ -671,7 +639,6 @@ app.get('/api/contenido-inicio', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/banners', async (req, res) => {
     try {
         const resultado = await pool.query('SELECT * FROM banners ORDER BY id ASC');
@@ -680,7 +647,6 @@ app.get('/api/banners', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/admin/eliminar-contenido', async (req, res) => {
     const { id } = req.body;
     try {
@@ -690,7 +656,6 @@ app.delete('/api/admin/eliminar-contenido', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/admin/eliminar-banner', async (req, res) => {
     const { id } = req.body;
     try {
@@ -700,7 +665,6 @@ app.delete('/api/admin/eliminar-banner', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/admin/eliminar-producto', async (req, res) => {
     const { id } = req.body;
     try {
@@ -710,7 +674,6 @@ app.delete('/api/admin/eliminar-producto', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/alertas/crear', async (req, res) => {
     const { rolDestino, mensaje, emailUsuario, generadoPor } = req.body;
     try {
@@ -727,7 +690,6 @@ app.post('/api/alertas/crear', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/foro', async (req, res) => {
     try {
         const comentarios = await pool.query('SELECT * FROM forocomentarios ORDER BY timestamp DESC');
@@ -743,7 +705,6 @@ app.get('/api/foro', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/foro/comentario', async (req, res) => {
     const { id, nombre, tema, estrellas, mensaje, timestamp, foto } = req.body;
     try {
@@ -757,7 +718,6 @@ app.post('/api/foro/comentario', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/foro/respuesta', async (req, res) => {
     const { id, idPadre, nombre, mensaje, timestamp, foto } = req.body;
     try {
@@ -771,7 +731,6 @@ app.post('/api/foro/respuesta', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/foro/comentario', async (req, res) => {
     const { id } = req.body;
     try {
@@ -782,7 +741,6 @@ app.delete('/api/foro/comentario', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/personalizados', async (req, res) => {
     try {
         const r = await pool.query(
@@ -802,7 +760,6 @@ app.get('/api/personalizados', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/personalizados', async (req, res) => {
     const { cliente, telefono, tipo, descripcion, foto_referencia, precio, anticipo, fecha_entrega, estado } = req.body;
     try {
@@ -836,7 +793,6 @@ app.post('/api/personalizados', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.put('/api/personalizados/estado', async (req, res) => {
     const { id, estado } = req.body;
     try {
@@ -849,7 +805,6 @@ app.put('/api/personalizados/estado', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/sucursales', async (req, res) => {
     try {
         const r = await pool.query('SELECT id, nombre, estado, latitud, longitud, info FROM sucursales ORDER BY id ASC');
@@ -862,7 +817,6 @@ app.get('/api/sucursales', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/sucursales', async (req, res) => {
     const { nombre, estado, latitud, longitud, info } = req.body;
     try {
@@ -878,7 +832,6 @@ app.post('/api/sucursales', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.put('/api/sucursales', async (req, res) => {
     const { id, nombre, estado, latitud, longitud, info } = req.body;
     try {
@@ -893,7 +846,6 @@ app.put('/api/sucursales', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.delete('/api/sucursales', async (req, res) => {
     const { id } = req.body;
     try {
@@ -903,7 +855,6 @@ app.delete('/api/sucursales', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.get('/api/contabilidad/gastos', async (req, res) => {
     try {
         const r = await pool.query('SELECT id, concepto, categoria, monto, fecha FROM contabilidadgastos ORDER BY fecha DESC');
@@ -916,7 +867,6 @@ app.get('/api/contabilidad/gastos', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 app.post('/api/contabilidad/gastos', async (req, res) => {
     const { concepto, categoria, monto } = req.body;
     try {
@@ -932,7 +882,4 @@ app.post('/api/contabilidad/gastos', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
-app.listen(PORT, () => {
-    console.log(`SERVIDOR DULCE ALQUIMIA CORRIENDO EN EL PUERTO ${PORT}`);
-});
+app.listen(PORT, () => {console.log(`SERVIDOR DULCE ALQUIMIA CORRIENDO EN EL PUERTO ${PORT}`);});
