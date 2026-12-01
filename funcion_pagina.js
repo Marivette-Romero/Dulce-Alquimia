@@ -1371,13 +1371,17 @@ const CONTENIDO_ESTATICO_BUSQUEDA = [ {
         selector: '#contenedor-mapa'
     }];
 async function construirIndiceGlobal() {
-    if (window._indiceBusquedaGlobal) return window._indiceBusquedaGlobal;
+    if (window._indiceBusquedaGlobal && window._indiceBusquedaGlobal.length > CONTENIDO_ESTATICO_BUSQUEDA.length) {
+        return window._indiceBusquedaGlobal;
+    }
     const indice = [...CONTENIDO_ESTATICO_BUSQUEDA];
+    let cargoDinamicos = false;
 
     try {
         const resProd = await fetch(`${API_BASE}/api/productos`);
         if (resProd.ok) {
             const prods = await resProd.json();
+            if (Array.isArray(prods) && prods.length > 0) cargoDinamicos = true;
             prods.forEach(p => {
                 const nombreProd = p.Nombre || p.nombre || '';
                 const descProd = p.Descripcion || p.descripcion || 'Postre artesanal';
@@ -1394,7 +1398,9 @@ async function construirIndiceGlobal() {
             });
         }
     } catch (e) {
-        document.querySelectorAll('.contenedor-catalogo .producto').forEach(card => {
+        const tarjetasDOM = document.querySelectorAll('.contenedor-catalogo .producto');
+        if (tarjetasDOM.length > 0) cargoDinamicos = true;
+        tarjetasDOM.forEach(card => {
             const nombre = card.querySelector('h2')?.innerText || '';
             const desc = card.querySelector('p')?.innerText || '';
             if (nombre) {
@@ -1413,6 +1419,7 @@ async function construirIndiceGlobal() {
         const resInicio = await fetch(`${API_BASE}/api/contenido-inicio`);
         if (resInicio.ok) {
             const items = await resInicio.json();
+            if (Array.isArray(items) && items.length > 0) cargoDinamicos = true;
             items.forEach(i => {
                 const esOferta = i.tipo === 'oferta';
                 indice.push({
@@ -1431,6 +1438,7 @@ async function construirIndiceGlobal() {
         const resForo = await fetch(`${API_BASE}/api/foro`);
         if (resForo.ok) {
             const posts = await resForo.json();
+            if (Array.isArray(posts) && posts.length > 0) cargoDinamicos = true;
             posts.forEach(c => {
                 const textoRespuestas = (c.respuestas || []).map(r => `${r.nombre}: ${r.mensaje}`).join(' ');
                 indice.push({
@@ -1444,7 +1452,9 @@ async function construirIndiceGlobal() {
         }
     } catch (e) {}
 
-    window._indiceBusquedaGlobal = indice;
+    if (cargoDinamicos) {
+        window._indiceBusquedaGlobal = indice;
+    }
     return indice;
 }
 function irAResultadoBusqueda(item) {
@@ -1466,7 +1476,6 @@ function irAResultadoBusqueda(item) {
         window.location.href = item.url;
     }
 }
-
 function enfocarDestinoBusqueda() {
     const raw = sessionStorage.getItem('destinoBusquedaAlquimia');
     if (!raw) return;
@@ -1554,7 +1563,6 @@ function enfocarDestinoBusqueda() {
         }
     }, 150);
 }
-
 function inicializarBuscador() {
     enfocarDestinoBusqueda();
 
@@ -1618,19 +1626,20 @@ function inicializarBuscador() {
                 return palabras.every(p => textoCompleto.includes(p));
             });
 
-            const flexibles = exactos.length > 0
+            resultadosActuales = exactos.length > 0
                 ? exactos
                 : indice.filter(item => {
                     const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
                     return terminosEvaluar.every(p => textoCompleto.includes(p));
                 });
 
-            resultadosActuales = flexibles.length > 0
-                ? flexibles
-                : indice.filter(item => {
-                    const textoCompleto = normalizarTextoBusqueda(`${item.seccion} ${item.titulo} ${item.detalle}`);
-                    return terminosEvaluar.some(p => textoCompleto.includes(p));
-                });
+            const pesoSeccion = (sec) => {
+                if (sec.startsWith('Catálogo')) return 1;
+                if (sec.startsWith('Inicio')) return 2;
+                if (sec.startsWith('Foro')) return 3;
+                return 4;
+            };
+            resultadosActuales.sort((a, b) => pesoSeccion(a.seccion) - pesoSeccion(b.seccion));
 
             posicionarPanel();
 
@@ -1663,14 +1672,12 @@ function inicializarBuscador() {
             panelResultados.querySelectorAll('.item-resultado-global').forEach(el => {
                 el.onmouseenter = () => { el.style.background = '#fff5f8'; };
                 el.onmouseleave = () => { el.style.background = 'transparent'; };
-                const seleccionar = (ev) => {
+                el.onclick = (ev) => {
                     ev.preventDefault();
                     ev.stopPropagation();
                     const elegido = resultadosActuales[Number(el.dataset.idx)];
                     if (elegido) irAResultadoBusqueda(elegido);
                 };
-                el.onclick = seleccionar;
-                el.ontouchend = seleccionar;
             });
         };
 
@@ -3691,12 +3698,13 @@ function inicializarMenuMovil() {
     overlay.className = 'overlay-menu-movil';
     document.body.appendChild(overlay);
 
-    // 3. Crear cajón lateral estilo Amazon copiando los <li> actuales
+    // 3. Crear cajón lateral estilo Amazon copiando los <li> actuales (sin duplicar el buscador)
     const cajon = document.createElement('aside');
     cajon.id = 'cajon-lateral-amazon';
     cajon.className = 'cajon-lateral-amazon';
 
     const itemsHTML = Array.from(barra.querySelectorAll(':scope > li'))
+        .filter(li => !li.querySelector('.buscador'))
         .map(li => `<li>${li.innerHTML}</li>`)
         .join('');
 
