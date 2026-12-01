@@ -2163,106 +2163,134 @@ button.btn-borrar-comentario:hover .material-icons {
   }
 
   /* Vista adaptativa del carrito en tarjetas */
-  .carrito-contenedor {
-    padding: 15px 12px;
-    margin: 15px auto 85px auto;
-    width: calc(100% - 20px);
-  }
+/* Vista adaptativa del carrito en tarjetas - CORREGIDO */
+.carrito-contenedor {
+  padding: 15px 12px;
+  margin: 15px auto 85px auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
 
-  .tabla-carrito,
-  .tabla-carrito tbody {
-    display: block;
-    width: 100%;
-  }
+.tabla-carrito {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
 
-  .tabla-carrito thead {
-    display: none;
-  }
+.tabla-carrito tbody {
+  display: block;
+  width: 100%;
+}
 
-  .tabla-carrito tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "producto eliminar"
-      "precio   cantidad"
-      "total    total";
-    align-items: center;
-    gap: 10px;
-    background: #ffffff;
-    border: 1px solid #f2e1e1;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 14px;
-    box-shadow: 0 4px 12px rgba(92, 61, 46, 0.06);
-  }
+.tabla-carrito thead {
+  display: none;
+}
 
-  .tabla-carrito td {
-    border: none;
-    padding: 0;
-  }
+.tabla-carrito tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  grid-template-areas:
+    "producto eliminar"
+    "precio   cantidad"
+    "total    total";
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #f2e1e1;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(92, 61, 46, 0.06);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
 
-  .tabla-carrito td:nth-child(1),
-  .tabla-carrito td.producto-info {
-    grid-area: producto;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 0;
-    min-width: 0;
-  }
+.tabla-carrito td {
+  border: none;
+  padding: 0;
+  min-width: 0; /* ESTO ES LO QUE FALTABA */
+  overflow-wrap: anywhere;
+}
 
-  .tabla-carrito .img-mini {
-    width: 58px;
-    height: 58px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin: 0;
-  }
+.tabla-carrito td:nth-child(1) {
+  grid-area: producto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
-  .tabla-carrito td:nth-child(2) {
-    grid-area: precio;
-    font-size: 0.88rem;
-    color: #5d4037;
-    min-width: 0;
-  }
+/* Que el texto del producto se corte y no empuje al bote */
+.tabla-carrito td:nth-child(1) * {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
 
-  .tabla-carrito td:nth-child(2)::before {
-    content: "Precio: ";
-    font-weight: normal;
-    color: #8d6e63;
-    font-size: 0.8rem;
-  }
+.tabla-carrito .img-mini {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0; /* La imagen nunca se aplasta */
+}
 
-  .tabla-carrito td:nth-child(3) {
-    grid-area: cantidad;
-    justify-self: end;
-    min-width: 0;
-  }
+.tabla-carrito td:nth-child(2) {
+  grid-area: precio;
+  font-size: 0.88rem;
+  color: #5d4037;
+}
 
-  .tabla-carrito td:nth-child(4) {
-    grid-area: total;
-    border-top: 1px dashed #f2e1e1;
-    padding-top: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.98rem;
-  }
+.tabla-carrito td:nth-child(2)::before {
+  content: "Precio: ";
+  color: #8d6e63;
+  font-size: 0.8rem;
+}
 
-  .tabla-carrito td:nth-child(4)::before {
-    content: "Subtotal:";
-    color: #5c3d2e;
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
+.tabla-carrito td:nth-child(3) {
+  grid-area: cantidad;
+  justify-self: end;
+}
 
-  .tabla-carrito td:nth-child(5) {
-    grid-area: eliminar;
-    align-self: start;
-    justify-self: end;
-  }
+.tabla-carrito td:nth-child(4) {
+  grid-area: total;
+  border-top: 1px dashed #f2e1e1;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.98rem;
+}
+
+.tabla-carrito td:nth-child(4)::before {
+  content: "Subtotal:";
+  color: #5c3d2e;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tabla-carrito td:nth-child(5) {
+  grid-area: eliminar;
+  align-self: start;
+  justify-self: end;
+  display: flex !important;
+}
+
+/* El bote SIEMPRE visible y clicable */
+.tabla-carrito td:nth-child(5) button {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff0f0;
+  border-radius: 50%;
+  font-size: 18px;
+}
 
   .resumen-pago {
     background: #fffafa;
@@ -2300,39 +2328,18 @@ button.btn-borrar-comentario:hover .material-icons {
 @media (max-width: 380px) {
   .carrito-contenedor {
     padding: 12px 8px;
-    width: calc(100% - 12px);
+    width: 100%;
   }
-
   .tabla-carrito tr {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "producto"
-      "precio"
-      "cantidad"
-      "total"
-      "eliminar";
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) 36px;
     padding: 10px;
+    gap: 8px;
   }
-
-  .tabla-carrito td:nth-child(3),
+  .tabla-carrito td:nth-child(3) {
+    justify-self: end;
+  }
   .tabla-carrito td:nth-child(5) {
-    justify-self: start;
-  }
-
-  .selector-cantidad button {
-    width: 28px;
-    height: 28px;
-  }
-
-  .selector-cantidad span {
-    width: 26px;
-    font-size: 14px;
-  }
-
-  .btn-pagar {
-    padding: 13px 10px;
-    font-size: 0.95rem;
+    justify-self: end;
   }
 }
 
