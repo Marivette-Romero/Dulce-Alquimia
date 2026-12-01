@@ -2167,7 +2167,7 @@ button.btn-borrar-comentario:hover .material-icons {
   }
 }
 
-@media (max-width: 2000px) {
+@media (max-width: 4800px) {
   .carrito-contenedor {
     padding: 15px 12px !important;
     margin: 15px auto 85px auto !important;
