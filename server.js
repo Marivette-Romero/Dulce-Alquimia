@@ -907,12 +907,12 @@ app.post('/api/contabilidad/gastos', async (req, res) => {
     }
 });
 app.use(express.static(__dirname, {
-  etag: false,
-  lastModified: false,
-  setHeaders: (res, path) => {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-  }
+    setHeaders: (res, path) => {
+        if (path.endsWith('.html') || path.endsWith('.css') || path.endsWith('.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+        }
+    }
 }));
 app.listen(PORT, () => {console.log(`SERVIDOR DULCE ALQUIMIA CORRIENDO EN EL PUERTO ${PORT}`);});

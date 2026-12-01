@@ -1,4 +1,30 @@
 const API_BASE = window.location.protocol === 'file:'? 'http://127.0.0.1:3000': window.location.origin;
+const VERSION_SITIO = '1.0.2'; // Cambia este número cada vez que edites tu CSS o JS
+
+(function actualizarRecursosEnCache() {
+    // 1. Fuerza al navegador a descargar el CSS nuevo si cambió la versión
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (href && !href.startsWith('http') && !href.includes(`v=${VERSION_SITIO}`)) {
+            const base = href.split('?')[0];
+            link.href = `${base}?v=${VERSION_SITIO}`;
+        }
+    });
+
+    // 2. Comprueba si el usuario tenía una versión vieja guardada en su navegador
+    const versionGuardada = localStorage.getItem('versionDulceAlquimia');
+    if (versionGuardada && versionGuardada !== VERSION_SITIO) {
+        localStorage.setItem('versionDulceAlquimia', VERSION_SITIO);
+        // Limpia cachés de Service Workers / Cache API si existen
+        if ('caches' in window) {
+            caches.keys().then(nombres => nombres.forEach(n => caches.delete(n)));
+        }
+        window.location.reload();
+        return;
+    }
+    localStorage.setItem('versionDulceAlquimia', VERSION_SITIO);
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     try { verificarSesionUsuario(); inicializarMenuMovil()} catch (error) {console.error('Error en barra de usuario:', error);}
     inicializarBuscador(); inicializarEventosBotonesCatalogo();
