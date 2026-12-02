@@ -2300,6 +2300,135 @@ button.btn-borrar-comentario:hover .material-icons {
     align-items: center !important;
     justify-content: center !important;
   }
+  /* =========================================================
+     HISTORIAL DE PEDIDOS ADAPTABLE (SIN AFECTAR AL CARRITO)
+     ========================================================= */
+  .tabla-carrito.tabla-historial tbody tr.fila-fecha {
+    display: block !important;
+    background: #f2e1e1 !important;
+    border: none !important;
+    border-bottom: 2px solid #C5A447 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    margin: 18px 0 12px 0 !important;
+    box-shadow: none !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody tr.fila-fecha td {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody tr.fila-fecha .resumen-dia {
+    float: none !important;
+    margin-left: auto !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "folio   estado"
+      "cliente cliente"
+      "postres postres"
+      "total   accion" !important;
+    gap: 10px 12px !important;
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #f2e1e1 !important;
+    border-radius: 14px !important;
+    padding: 14px !important;
+    margin-bottom: 14px !important;
+    box-shadow: 0 4px 12px rgba(92, 61, 46, 0.06) !important;
+  }
+
+  /* Limpiar textos fantasmas ("Precio:" y "Subtotal:") heredados del carrito */
+  .tabla-carrito.tabla-historial tbody td::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody td {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+  /* 1. Folio y Hora */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(1) {
+    grid-area: folio !important;
+    font-size: 0.98rem !important;
+  }
+
+  /* 2. Cliente / Entrega */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(2) {
+    grid-area: cliente !important;
+    background: #fdf8f8 !important;
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    font-size: 0.88rem !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 3. Postres Detalle */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(3) {
+    grid-area: postres !important;
+    font-size: 0.88rem !important;
+    line-height: 1.4 !important;
+    color: #5d4037 !important;
+  }
+
+  /* 4. Monto Total */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(4) {
+    grid-area: total !important;
+    border-top: 1px dashed #f2e1e1 !important;
+    padding-top: 10px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    color: #ff69b4 !important;
+  }
+
+  /* 5. Estado del Pedido */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(5) {
+    grid-area: estado !important;
+    width: auto !important;
+    justify-self: end !important;
+    display: flex !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(5) .select-estado-pedido {
+    width: auto !important;
+    max-width: 145px !important;
+  }
+
+  /* 6. Acción (Cancelar / Quitar) */
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(6) {
+    grid-area: accion !important;
+    width: auto !important;
+    border-top: 1px dashed #f2e1e1 !important;
+    padding-top: 10px !important;
+    justify-self: end !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+  }
+
+  .tabla-carrito.tabla-historial tbody tr.fila-pedido td:nth-child(6) button {
+    width: auto !important;
+    height: auto !important;
+    min-width: unset !important;
+    padding: 6px 14px !important;
+    border-radius: 20px !important;
+    background: #fff0f0 !important;
+    color: #d9534f !important;
+    border: 1px solid #f9dbdb !important;
+    font-size: 12px !important;
+  }
 }
 
 @media (max-width: 420px) {
