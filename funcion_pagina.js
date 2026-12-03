@@ -29,6 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try { verificarSesionUsuario(); inicializarMenuMovil()} catch (error) {console.error('Error en barra de usuario:', error);}
     inicializarBuscador(); inicializarEventosBotonesCatalogo();
     const path = window.location.pathname;
+    if (window._promesaIndiceGlobal) {
+    return window._promesaIndiceGlobal;}
     if (path.includes('Dulce_Alquimia.html') || path === '/' || path.includes('index.html')) {cargarElementosInicioDinamicos();inicializarCarruseles();}
     if (path.includes('catalogo.html')) { cargarProductosDesdeBD();}
 if (path.toLowerCase().includes('carrito.html')) {renderizarCarrito();}
@@ -37,6 +39,7 @@ if (path.toLowerCase().includes('carrito.html')) {renderizarCarrito();}
     if (path.includes('sucursales.html')) {inicializarMapa();}
     if (path.includes('Perfil.html')) {inicializarPerfil();}
     if (path.includes('Foro.html')) {inicializarForoComunidad();}});
+
 function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
     return new Promise((resolve, reject) => {
         if (!archivo) return resolve(null);
@@ -73,6 +76,60 @@ function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
         lector.onerror = reject;
         lector.readAsDataURL(archivo);
     });
+}
+async function comprimirImagenBase64(archivo, modo = 'micro') {
+    if (!archivo) return null;
+
+    const presets = {
+        micro:  { maxW: 64,  maxH: 64,  calidad: 0.30 }, // ~1 KB - 3 KB (muy pequeña/borrosa)
+        ligero: { maxW: 260, maxH: 260, calidad: 0.55 }, // ~10 KB - 25 KB (ligera y legible)
+        banner: { maxW: 900, maxH: 450, calidad: 0.60 }
+    };
+
+    const cfg = presets[modo] || presets.micro;
+
+    const dataUrlOriginal = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(archivo);
+    });
+
+    const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrlOriginal;
+    });
+
+    let ancho = img.width;
+    let alto = img.height;
+
+    if (ancho > cfg.maxW || alto > cfg.maxH) {
+        const escala = Math.min(cfg.maxW / ancho, cfg.maxH / alto);
+        ancho = Math.max(1, Math.round(ancho * escala));
+        alto = Math.max(1, Math.round(alto * escala));
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = ancho;
+    canvas.height = alto;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, ancho, alto);
+
+    // JPEG suele dar tamaños estables y muy bajos para fotos
+    let resultado = canvas.toDataURL('image/jpeg', cfg.calidad);
+
+    // Si en modo 'micro' sigue pasando de ~1.5 KB (unos 2,000 caracteres Base64), baja un poco más
+    if (modo === 'micro' && resultado.length > 2100) {
+        const canvasMini = document.createElement('canvas');
+        canvasMini.width = Math.max(24, Math.round(ancho * 0.7));
+        canvasMini.height = Math.max(24, Math.round(alto * 0.7));
+        canvasMini.getContext('2d').drawImage(canvas, 0, 0, canvasMini.width, canvasMini.height);
+        resultado = canvasMini.toDataURL('image/jpeg', 0.22);
+    }
+
+    return resultado;
 }
 function inicializarPerfil() {
     const usuarioLogueado = JSON.parse(localStorage.getItem('usuarioAlquimia'));
@@ -614,62 +671,46 @@ function inicializarPerfil() {
                 `📡 Sincronizando nuevo ${tipo} con la base de datos...`
             );
 
-            const lector = new FileReader();
+          try {
+    const modoCompresion = tipo === 'banner' ? 'banner' : 'micro';
+    const imagenBase64 = await comprimirImagenBase64(archivoImagen, modoCompresion);
 
-            lector.onload = async function(evento) {
-                const imagenBase64 = evento.target.result;
+    const urlEndpoint = tipo === 'banner'
+        ? `${API_BASE}/api/admin/nuevo-banner`
+        : `${API_BASE}/api/admin/nuevo-${tipo}`;
 
-                const urlEndpoint = tipo === 'banner'
-                    ? `${API_BASE}/api/admin/nuevo-banner`
-                    : `${API_BASE}/api/admin/nuevo-${tipo}`;
+    const res = await fetch(urlEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            nombre,
+            precio,
+            descripcion,
+            detalles,
+            stock,
+            imagen: imagenBase64,
+            componentesOferta
+        })
+    });
 
-                try {
-                    const res = await fetch(urlEndpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            nombre,
-                            precio,
-                            descripcion,
-                            detalles,
-                            stock,
-                            imagen: imagenBase64,
-                            componentesOferta
-                        })
-                    });
+    if (res.ok) {
+        mostrarMensajeWeb(`✨ ¡${tipo.toUpperCase()} guardado con éxito!`, 'exito');
+        formCms.reset();
 
-                    if (res.ok) {
-                        mostrarMensajeWeb(
-                            `✨ ¡${tipo.toUpperCase()} guardado con éxito!`,
-                            'exito'
-                        );
-
-                        formCms.reset();
-
-                        if (tipo === 'oferta') {
-                            cantidadComponentes = 1;
-                            document.getElementById('num-componentes-txt').textContent = '1';
-                            await cargarProductosInventario();
-                        }
-                    } else {
-                        const mensaje = await res.text().catch(() => '');
-                        console.error('Error al guardar contenido:', res.status, mensaje);
-                        mostrarMensajeWeb(
-                            '❌ El servidor no pudo guardar el contenido. Revisa la consola.',
-                            'error'
-                        );
-                    }
-                } catch (err) {
-                    console.error('Error de conexión:', err);
-                    mostrarMensajeWeb('❌ Error de conexión con el servidor.', 'error');
-                }
-            };
-
-            lector.onerror = () => {
-                mostrarMensajeWeb('❌ No se pudo leer la imagen.', 'error');
-            };
-
-            lector.readAsDataURL(archivoImagen);
+        if (tipo === 'oferta') {
+            cantidadComponentes = 1;
+            document.getElementById('num-componentes-txt').textContent = '1';
+            await cargarProductosInventario();
+        }
+    } else {
+        const mensaje = await res.text().catch(() => '');
+        console.error('Error al guardar contenido:', res.status, mensaje);
+        mostrarMensajeWeb('❌ El servidor no pudo guardar el contenido. Revisa la consola.', 'error');
+    }
+} catch (err) {
+    console.error('Error de conexión:', err);
+    mostrarMensajeWeb('❌ Error de conexión con el servidor.', 'error');
+}
         };
     }
 
@@ -1398,8 +1439,9 @@ const CONTENIDO_ESTATICO_BUSQUEDA = [ {
     }];
 async function construirIndiceGlobal() {
     if (window._indiceBusquedaGlobal && window._indiceBusquedaGlobal.length > CONTENIDO_ESTATICO_BUSQUEDA.length) {
-        return window._indiceBusquedaGlobal;
-    }
+return window._indiceBusquedaGlobal;}
+if (window._promesaIndiceGlobal) {
+return window._promesaIndiceGlobal;}
     const indice = [...CONTENIDO_ESTATICO_BUSQUEDA];
     let cargoDinamicos = false;
 
@@ -3653,7 +3695,7 @@ async function registrarAlertaEnServidor(
             }
         };
 
-        document.getElementById('form-nuevo-personalizado').onsubmit = (e) => {
+        document.getElementById('form-nuevo-personalizado').onsubmit = async (e) => {
             e.preventDefault();
             const guardar = async (fotoBase64) => {
                 const payload = {
@@ -3689,11 +3731,14 @@ async function registrarAlertaEnServidor(
 
             const archivo = document.getElementById('pers-foto').files[0];
             if (archivo) {
-                const lector = new FileReader();
-                lector.onload = (ev) => guardar(ev.target.result);
-                lector.readAsDataURL(archivo);
+                try {
+                    const fotoComprimida = await comprimirImagenAntesDeSubir(archivo, 'producto');
+                    await guardar(fotoComprimida);
+                } catch (err) {
+                    mostrarMensajeWeb('❌ No se pudo procesar la foto de referencia.', 'error');
+                }
             } else {
-                guardar(null);
+                await guardar(null);
             }
         };
 
@@ -3705,59 +3750,3 @@ async function registrarAlertaEnServidor(
         cargarDatosControlVentas();
     });
 })();
-function inicializarMenuMovil() {
-    const barra = document.querySelector('ul.Busqueda');
-    if (!barra || document.getElementById('btn-menu-hamburguesa')) return;
-
-    // 1. Crear botón hamburguesa al inicio de ul.Busqueda
-    const btnAbrir = document.createElement('button');
-    btnAbrir.type = 'button';
-    btnAbrir.id = 'btn-menu-hamburguesa';
-    btnAbrir.className = 'btn-hamburguesa';
-    btnAbrir.setAttribute('aria-label', 'Abrir menú');
-    btnAbrir.innerHTML = '<span class="material-icons">menu</span>';
-    barra.prepend(btnAbrir);
-
-    // 2. Crear fondo oscuro (overlay)
-    const overlay = document.createElement('div');
-    overlay.id = 'overlay-menu-movil';
-    overlay.className = 'overlay-menu-movil';
-    document.body.appendChild(overlay);
-
-    // 3. Crear cajón lateral estilo Amazon copiando los <li> actuales (sin duplicar el buscador)
-    const cajon = document.createElement('aside');
-    cajon.id = 'cajon-lateral-amazon';
-    cajon.className = 'cajon-lateral-amazon';
-
-    const itemsHTML = Array.from(barra.querySelectorAll(':scope > li'))
-        .filter(li => !li.querySelector('.buscador'))
-        .map(li => `<li>${li.innerHTML}</li>`)
-        .join('');
-
-    cajon.innerHTML = `
-        <div class="cajon-cabecera-movil">
-            <span>Explorar Dulce Alquimia</span>
-            <button type="button" id="btn-cerrar-cajon" class="btn-cerrar-cajon" aria-label="Cerrar menú">✕</button>
-        </div>
-        <ul class="cajon-lista-links">
-            ${itemsHTML}
-        </ul>
-    `;
-    document.body.appendChild(cajon);
-
-    const abrirMenu = () => {
-        cajon.classList.add('abierto');
-        overlay.classList.add('activo');
-    };
-
-    const cerrarMenu = () => {
-        cajon.classList.remove('abierto');
-        overlay.classList.remove('activo');
-    };
-
-    btnAbrir.onclick = abrirMenu;
-    overlay.onclick = cerrarMenu;
-    document.getElementById('btn-cerrar-cajon').onclick = cerrarMenu;
-    cajon.querySelectorAll('a').forEach(a => a.addEventListener('click', cerrarMenu));
-}
-setInterval(() => {actualizarPuntitosRojosAlerta();}, 4000);
