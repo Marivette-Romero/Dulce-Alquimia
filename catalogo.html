@@ -39,6 +39,68 @@
       <div class="contenedor-catalogo"></div>
     </header>
 
+    <!-- NUEVO DISEÑO ESTILO APP FENIX / CATÁLOGO DIGITAL -->
+    <main class="layout-catalogo-digital">
+      
+      <!-- COLUMNA IZQUIERDA / CABECERA MÓVIL: PERFIL DE LA TIENDA -->
+      <aside class="perfil-tienda-sidebar">
+        <div class="perfil-tienda-cabecera">
+          <img src="Diseño/logo2.png" alt="Dulce Alquimia" class="perfil-tienda-logo">
+          <div class="perfil-tienda-titulos">
+            <h1>Dulce Alquimia</h1>
+            <span class="perfil-tienda-usuario">@dulcealquimia.mx · Repostería</span>
+            <p class="perfil-tienda-bio">
+              Repostería artesanal hecha desde cero con ingredientes seleccionados. Creamos detalles dulces y únicos para tus momentos especiales. 🍓✨
+            </p>
+          </div>
+        </div>
+
+        <div class="perfil-tienda-acciones">
+          <a href="https://wa.me/529811601161?text=¡Hola!%20Vengo%20del%20catálogo%20de%20Dulce%20Alquimia" target="_blank" class="btn-tienda-primario">
+            <span class="material-icons">chat</span> Mensaje
+          </a>
+          <a href="Foro.html" class="btn-tienda-secundario">
+            <span class="material-icons">forum</span> Reseñas
+          </a>
+        </div>
+
+        <div class="perfil-tienda-datos">
+          <p><span class="material-icons">phone</span> +52 981 160 1161</p>
+        </div>
+
+        <div class="perfil-tienda-info-botones">
+          <a href="sucursales.html" class="btn-info-pill">
+            <span class="material-icons">location_on</span> Ubicación
+          </a>
+          <button type="button" class="btn-info-pill" onclick="mostrarMensajeWeb('🕒 Horario: Lunes a Domingo de 8:00 AM a 9:00 PM', 'exito')">
+            <span class="material-icons">schedule</span> Horario
+          </button>
+        </div>
+      </aside>
+
+      <!-- COLUMNA DERECHA: PESTAÑAS DE CATEGORÍAS + LISTA/GRID DE PRODUCTOS -->
+      <section class="contenido-tienda-principal">
+        <div class="barra-categorias-catalogo" id="barra-categorias-catalogo">
+          <button type="button" class="tab-categoria activa" data-categoria="todos">
+            <span class="material-icons">grid_view</span> Todos
+          </button>
+          <button type="button" class="tab-categoria" data-categoria="pastel">
+            <span class="material-icons">cake</span> Pasteles
+          </button>
+          <button type="button" class="tab-categoria" data-categoria="pay">
+            <span class="material-icons">pie_chart</span> Pays y Tartas
+          </button>
+          <button type="button" class="tab-categoria" data-categoria="galleta">
+            <span class="material-icons">cookie</span> Galletas y Boxes
+          </button>
+        </div>
+
+        <!-- Aquí funcion_pagina.js sigue inyectando los productos de tu BD -->
+        <div class="contenedor-catalogo"></div>
+      </section>
+
+    </main>
+
     <footer class="Pie">
       <div class="pie-contenedor">
         <div class="pie-marca">

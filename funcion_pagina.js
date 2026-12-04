@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window._promesaIndiceGlobal) {
     return window._promesaIndiceGlobal;}
     if (path.includes('Dulce_Alquimia.html') || path === '/' || path.includes('index.html')) {cargarElementosInicioDinamicos();inicializarCarruseles();}
-    if (path.includes('catalogo.html')) { cargarProductosDesdeBD();}
+if (path.includes('catalogo.html')) { cargarProductosDesdeBD(); inicializarTabsCatalogo(); }
 if (path.toLowerCase().includes('carrito.html')) {renderizarCarrito();}
     if (path.includes('Login.html')) {inicializarLogin();}
     if (path.includes('Regristrese.html')) {inicializarRegistro();}
@@ -1831,6 +1831,29 @@ async function cargarProductosDesdeBD() {
     } else {
         inicializarEventosAdminCatalogo();
     }
+}
+function inicializarTabsCatalogo() {
+    const tabs = document.querySelectorAll('.tab-categoria');
+    if (!tabs.length) return;
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('activa'));
+            tab.classList.add('activa');
+
+            const cat = normalizarTextoBusqueda(tab.dataset.categoria);
+            const tarjetas = document.querySelectorAll('.contenedor-catalogo .producto');
+
+            tarjetas.forEach(card => {
+                if (cat === 'todos') {
+                    card.style.display = '';
+                    return;
+                }
+                const textoCard = normalizarTextoBusqueda(card.innerText);
+                card.style.display = textoCard.includes(cat) ? '' : 'none';
+            });
+        });
+    });
 }
 function inicializarEventosBotonesCatalogo() {
     if (window.eventoCompraCatalogoRegistrado) return;

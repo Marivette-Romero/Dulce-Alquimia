@@ -2464,3 +2464,452 @@ button.btn-borrar-comentario:hover .material-icons {
     box-sizing: border-box;
   }
 }
+
+/* =========================================================
+   NUEVO CATÁLOGO DIGITAL RESPONSIVO (ESTILO APP FENIX)
+   ========================================================= */
+.layout-catalogo-digital {
+  max-width: 1280px;
+  margin: 24px auto 60px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* --- Tarjeta lateral de perfil de tienda (Escritorio) --- */
+.perfil-tienda-sidebar {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #f2e1e1;
+  border-radius: 18px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(92, 61, 46, 0.06);
+  position: sticky;
+  top: 85px;
+}
+
+.perfil-tienda-logo {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #f2e1e1;
+  padding: 3px;
+  background: #fff;
+  margin: 0 auto 14px auto;
+  display: block;
+}
+
+.perfil-tienda-titulos h1 {
+  font-family: 'Courgette', cursive;
+  color: #5c3d2e;
+  font-size: 1.65rem;
+  margin: 0 0 4px 0;
+}
+
+.perfil-tienda-usuario {
+  display: block;
+  font-size: 0.78rem;
+  color: #9e8279;
+  margin-bottom: 12px;
+}
+
+.perfil-tienda-bio {
+  font-size: 0.85rem;
+  color: #5d4037;
+  line-height: 1.55;
+  margin: 0 0 18px 0;
+}
+
+.perfil-tienda-acciones {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn-tienda-primario,
+.btn-tienda-secundario {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-tienda-primario {
+  background: #ff69b4;
+  color: #ffffff;
+}
+
+.btn-tienda-primario:hover {
+  background: #ff1493;
+}
+
+.btn-tienda-primario .material-icons {
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.btn-tienda-secundario {
+  background: #fdf5f5;
+  color: #5c3d2e;
+  border: 1px solid #f2e1e1;
+}
+
+.btn-tienda-secundario:hover {
+  border-color: #ff69b4;
+  color: #ff69b4;
+}
+
+.btn-tienda-secundario .material-icons {
+  font-size: 17px;
+}
+
+.perfil-tienda-datos {
+  border-top: 1px solid #f4e7e6;
+  border-bottom: 1px solid #f4e7e6;
+  padding: 10px 0;
+  margin-bottom: 14px;
+}
+
+.perfil-tienda-datos p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #5c3d2e;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.perfil-tienda-datos .material-icons {
+  font-size: 16px;
+}
+
+.perfil-tienda-info-botones {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-info-pill {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e6d5d5;
+  color: #5c3d2e;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  width: auto;
+  margin: 0;
+}
+
+.btn-info-pill:hover {
+  background: #fff5f8;
+  border-color: #ff69b4;
+  color: #ff69b4;
+}
+
+.btn-info-pill .material-icons {
+  font-size: 16px;
+}
+
+/* --- Columna derecha: Barra de pestañas --- */
+.contenido-tienda-principal {
+  min-width: 0;
+}
+
+.barra-categorias-catalogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #f2e1e1;
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 4px 12px rgba(92, 61, 46, 0.04);
+}
+
+.barra-categorias-catalogo::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-categoria {
+  width: auto;
+  margin: 0;
+  background: transparent;
+  color: #7d665e;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.tab-categoria .material-icons {
+  font-size: 18px;
+  color: #b17c7c;
+}
+
+.tab-categoria:hover {
+  background: #fff0f6;
+  color: #ff69b4;
+}
+
+.tab-categoria.activa {
+  background: #fff0f6;
+  color: #ff69b4;
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 #ff69b4;
+}
+
+.tab-categoria.activa .material-icons {
+  color: #ff69b4;
+}
+
+/* --- Grid de tarjetas de productos en Escritorio --- */
+.contenedor-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+  padding: 0;
+  max-width: 100%;
+}
+
+.producto {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #f2e1e1;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(92, 61, 46, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.producto:hover {
+  transform: translateY(-4px);
+  border-color: #ff69b4;
+  box-shadow: 0 10px 22px rgba(255, 105, 180, 0.12);
+}
+
+.producto img {
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 4px;
+}
+
+.producto h2 {
+  font-family: 'Montserrat', sans-serif;
+  color: #5c3d2e;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 2px 0;
+  line-height: 1.3;
+}
+
+.producto p {
+  font-size: 0.8rem;
+  color: #7d665e;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.producto .precio {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #ff69b4;
+  margin: 6px 0 4px 0;
+}
+
+.producto button {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin: 2px 0;
+}
+
+.producto .btn-pedir {
+  background: #ff69b4;
+  color: #fff;
+}
+
+.producto .btn-agregar {
+  background: #fdf5f5;
+  color: #5c3d2e;
+  border: 1px solid #f2e1e1;
+}
+
+.producto .btn-agregar:hover {
+  background: #ff69b4;
+  color: #fff;
+  border-color: #ff69b4;
+}
+
+/* =========================================================
+   VISTA MÓVIL EXACTA (<= 900PX): CABECERA + LISTA HORIZONTAL
+   ========================================================= */
+@media (max-width: 900px) {
+  .layout-catalogo-digital {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 12px;
+    margin-top: 12px;
+  }
+
+  /* Perfil superior compacto estilo app móvil */
+  .perfil-tienda-sidebar {
+    position: static;
+    padding: 16px 14px;
+    text-align: left;
+    border-radius: 16px;
+  }
+
+  .perfil-tienda-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .perfil-tienda-logo {
+    width: 74px;
+    height: 74px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .perfil-tienda-titulos {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .perfil-tienda-titulos h1 {
+    font-size: 1.35rem;
+    margin-bottom: 2px;
+  }
+
+  .perfil-tienda-usuario {
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+  }
+
+  .perfil-tienda-bio {
+    font-size: 0.78rem;
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .perfil-tienda-acciones {
+    margin-bottom: 10px;
+  }
+
+  .perfil-tienda-datos {
+    display: none; /* En celular se ahorra espacio vertical */
+  }
+
+  .barra-categorias-catalogo {
+    margin-bottom: 12px;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+
+  /* Tarjetas horizontales en celular (foto izquierda, texto derecha) */
+  .contenedor-catalogo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .producto {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 10px;
+    border-radius: 14px;
+    align-items: start;
+  }
+
+  .producto:hover {
+    transform: none;
+  }
+
+  .producto img {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    width: 92px;
+    height: 92px;
+    border-radius: 10px;
+    margin: 0;
+    align-self: center;
+  }
+
+  .producto h2,
+  .producto p,
+  .producto .precio,
+  .producto button {
+    grid-column: 2;
+  }
+
+  .producto h2 {
+    font-size: 0.92rem;
+    margin: 0;
+    text-transform: none;
+  }
+
+  .producto p {
+    font-size: 0.76rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .producto .precio {
+    font-size: 0.98rem;
+    margin: 2px 0 4px 0;
+  }
+
+  .producto button {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    border-radius: 8px;
+  }
+}
