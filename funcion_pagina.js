@@ -1,6 +1,113 @@
 const API_BASE = window.location.protocol === 'file:'? 'http://127.0.0.1:3000': window.location.origin;
 const VERSION_SITIO = '1.0.2'; // Cambia este número cada vez que edites tu CSS o JS
 
+const PREFIJO_SESION = 'dulceAlquimiaSesion_';
+const PREFIJO_CACHE = 'dulceAlquimiaCache_';
+const TTL_CACHE_MS = 15 * 60 * 1000;
+
+const GestorNavegacionYCache = {
+    leer(clave, ttlMs = TTL_CACHE_MS) {
+        try {
+            const rawSesion = sessionStorage.getItem(`${PREFIJO_SESION}${clave}`);
+            if (rawSesion) {
+                const sesion = JSON.parse(rawSesion);
+                if (sesion && sesion.version === VERSION_SITIO) {
+                    return sesion.datos;
+                }
+            }
+        } catch (e) {}
+
+        try {
+            const rawCache = localStorage.getItem(`${PREFIJO_CACHE}${clave}`);
+            if (!rawCache) return null;
+
+            const cache = JSON.parse(rawCache);
+            if (!cache || cache.version !== VERSION_SITIO) return null;
+
+            if (Date.now() - cache.timestamp <= ttlMs) {
+                sessionStorage.setItem(
+                    `${PREFIJO_SESION}${clave}`,
+                    JSON.stringify({ version: VERSION_SITIO, datos: cache.datos })
+                );
+                return cache.datos;
+            }
+        } catch (e) {}
+
+        return null;
+    },
+
+    guardar(clave, datos) {
+        const payloadSesion = JSON.stringify({ version: VERSION_SITIO, datos });
+        const payloadCache = JSON.stringify({
+            version: VERSION_SITIO,
+            timestamp: Date.now(),
+            datos
+        });
+
+        try {
+            sessionStorage.setItem(`${PREFIJO_SESION}${clave}`, payloadSesion);
+        } catch (e) {}
+
+        try {
+            localStorage.setItem(`${PREFIJO_CACHE}${clave}`, payloadCache);
+        } catch (e) {
+            this.limpiarCachePersistente();
+        }
+    },
+
+    borrar(clave) {
+        sessionStorage.removeItem(`${PREFIJO_SESION}${clave}`);
+        localStorage.removeItem(`${PREFIJO_CACHE}${clave}`);
+    },
+
+    limpiarCachePersistente() {
+        Object.keys(localStorage)
+            .filter(k => k.startsWith(PREFIJO_CACHE))
+            .forEach(k => localStorage.removeItem(k));
+    },
+
+    limpiarTodo() {
+        Object.keys(sessionStorage)
+            .filter(k => k.startsWith(PREFIJO_SESION))
+            .forEach(k => sessionStorage.removeItem(k));
+        this.limpiarCachePersistente();
+    },
+
+    async obtenerRecurso(clave, url, ttlMs = TTL_CACHE_MS, forzarRed = false) {
+        if (!forzarRed) {
+            const existente = this.leer(clave, ttlMs);
+            if (existente !== null) return existente;
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const datos = await res.json();
+        this.guardar(clave, datos);
+        return datos;
+    }
+};
+
+window.addEventListener('pagehide', () => {
+    Object.keys(sessionStorage)
+        .filter(k => k.startsWith(PREFIJO_SESION))
+        .forEach(claveSesion => {
+            try {
+                const data = JSON.parse(sessionStorage.getItem(claveSesion));
+                const nombreClave = claveSesion.replace(PREFIJO_SESION, '');
+                if (data && data.datos) {
+                    localStorage.setItem(
+                        `${PREFIJO_CACHE}${nombreClave}`,
+                        JSON.stringify({
+                            version: VERSION_SITIO,
+                            timestamp: Date.now(),
+                            datos: data.datos
+                        })
+                    );
+                }
+            } catch (e) {}
+        });
+});
+
 (function actualizarRecursosEnCache() {
     // 1. Fuerza al navegador a descargar el CSS nuevo si cambió la versión
     document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
@@ -15,6 +122,7 @@ const VERSION_SITIO = '1.0.2'; // Cambia este número cada vez que edites tu CSS
     const versionGuardada = localStorage.getItem('versionDulceAlquimia');
     if (versionGuardada && versionGuardada !== VERSION_SITIO) {
         localStorage.setItem('versionDulceAlquimia', VERSION_SITIO);
+        GestorNavegacionYCache.limpiarTodo();
         // Limpia cachés de Service Workers / Cache API si existen
         if ('caches' in window) {
             caches.keys().then(nombres => nombres.forEach(n => caches.delete(n)));
@@ -336,13 +444,10 @@ function inicializarPerfil() {
             }
 
             try {
-                const respuesta = await fetch(`${API_BASE}/api/productos`);
-
-                if (!respuesta.ok) {
-                    throw new Error(`Error HTTP ${respuesta.status}`);
-                }
-
-                const datos = await respuesta.json();
+                const datos = await GestorNavegacionYCache.obtenerRecurso(
+                    'productos',
+                    `${API_BASE}/api/productos`
+                );
 
                 if (!Array.isArray(datos)) {
                     throw new Error('La respuesta no es una lista de productos.');
@@ -694,6 +799,11 @@ function inicializarPerfil() {
     });
 
     if (res.ok) {
+        if (tipo === 'producto') GestorNavegacionYCache.borrar('productos');
+        if (tipo === 'oferta' || tipo === 'favorito') GestorNavegacionYCache.borrar('contenido_inicio');
+        if (tipo === 'banner') GestorNavegacionYCache.borrar('banners');
+        window._indiceBusquedaGlobal = null;
+
         mostrarMensajeWeb(`✨ ¡${tipo.toUpperCase()} guardado con éxito!`, 'exito');
         formCms.reset();
 
@@ -909,8 +1019,10 @@ async function cargarElementosInicioDinamicos() {
 
     if (seccionBanners) {
         try {
-            const res = await fetch(`${API_BASE}/api/banners`);
-            const bannersRaw = await res.json();
+            const bannersRaw = await GestorNavegacionYCache.obtenerRecurso(
+                'banners',
+                `${API_BASE}/api/banners`
+            );
             const banners = (bannersRaw || []).filter(b => b.imagen && String(b.imagen).trim() !== '');
 
             if (banners.length > 0) {
@@ -1011,8 +1123,10 @@ trackBanners.style.cssText = `display: flex; height: 100%; transition: transform
 
     if (carruselOfertas || carruselFavoritos) {
         try {
-            const res = await fetch(`${API_BASE}/api/contenido-inicio`);
-            const items = await res.json();
+            const items = await GestorNavegacionYCache.obtenerRecurso(
+                'contenido_inicio',
+                `${API_BASE}/api/contenido-inicio`
+            );
 
             if (carruselOfertas) {
                 const ofertas = items.filter(i => i.tipo === 'oferta');
@@ -1156,6 +1270,9 @@ window.eliminarRecursoInicio = async function(tabla, id, evento) {
             body: JSON.stringify({ id })
         });
         if (res.ok) {
+            if (tabla === 'banner') GestorNavegacionYCache.borrar('banners');
+            if (tabla === 'contenido') GestorNavegacionYCache.borrar('contenido_inicio');
+            window._indiceBusquedaGlobal = null;
             mostrarMensajeWeb('🗑️ Elemento removido con éxito de la base de datos.', 'exito');
             setTimeout(() => { location.reload(); }, 1000);
         } else {
@@ -1446,25 +1563,25 @@ return window._promesaIndiceGlobal;}
     let cargoDinamicos = false;
 
     try {
-        const resProd = await fetch(`${API_BASE}/api/productos`);
-        if (resProd.ok) {
-            const prods = await resProd.json();
-            if (Array.isArray(prods) && prods.length > 0) cargoDinamicos = true;
-            prods.forEach(p => {
-                const nombreProd = p.Nombre || p.nombre || '';
-                const descProd = p.Descripcion || p.descripcion || 'Postre artesanal';
-                const precioProd = parseFloat(p.Precio ?? p.precio ?? 0).toFixed(2);
-                if (nombreProd) {
-                    indice.push({
-                        seccion: 'Catálogo',
-                        titulo: nombreProd,
-                        detalle: `${descProd} · $${precioProd}`,
-                        url: 'catalogo.html',
-                        textoObjetivo: nombreProd
-                    });
-                }
-            });
-        }
+        const prods = await GestorNavegacionYCache.obtenerRecurso(
+            'productos',
+            `${API_BASE}/api/productos`
+        );
+        if (Array.isArray(prods) && prods.length > 0) cargoDinamicos = true;
+        prods.forEach(p => {
+            const nombreProd = p.Nombre || p.nombre || '';
+            const descProd = p.Descripcion || p.descripcion || 'Postre artesanal';
+            const precioProd = parseFloat(p.Precio ?? p.precio ?? 0).toFixed(2);
+            if (nombreProd) {
+                indice.push({
+                    seccion: 'Catálogo',
+                    titulo: nombreProd,
+                    detalle: `${descProd} · $${precioProd}`,
+                    url: 'catalogo.html',
+                    textoObjetivo: nombreProd
+                });
+            }
+        });
     } catch (e) {
         const tarjetasDOM = document.querySelectorAll('.contenedor-catalogo .producto');
         if (tarjetasDOM.length > 0) cargoDinamicos = true;
@@ -1484,40 +1601,40 @@ return window._promesaIndiceGlobal;}
     }
 
     try {
-        const resInicio = await fetch(`${API_BASE}/api/contenido-inicio`);
-        if (resInicio.ok) {
-            const items = await resInicio.json();
-            if (Array.isArray(items) && items.length > 0) cargoDinamicos = true;
-            items.forEach(i => {
-                const esOferta = i.tipo === 'oferta';
-                indice.push({
-                    seccion: esOferta ? 'Inicio · Ofertas' : 'Inicio · Favoritos',
-                    titulo: i.nombre,
-                    detalle: `${i.descripcion || (esOferta ? 'Oferta de temporada' : 'Favorito de la casa')} · $${parseFloat(i.precio || 0).toFixed(2)}`,
-                    url: 'Dulce_Alquimia.html',
-                    tipoCarrusel: esOferta ? 'oferta' : 'favorito',
-                    textoObjetivo: i.nombre
-                });
+        const items = await GestorNavegacionYCache.obtenerRecurso(
+            'contenido_inicio',
+            `${API_BASE}/api/contenido-inicio`
+        );
+        if (Array.isArray(items) && items.length > 0) cargoDinamicos = true;
+        items.forEach(i => {
+            const esOferta = i.tipo === 'oferta';
+            indice.push({
+                seccion: esOferta ? 'Inicio · Ofertas' : 'Inicio · Favoritos',
+                titulo: i.nombre,
+                detalle: `${i.descripcion || (esOferta ? 'Oferta de temporada' : 'Favorito de la casa')} · $${parseFloat(i.precio || 0).toFixed(2)}`,
+                url: 'Dulce_Alquimia.html',
+                tipoCarrusel: esOferta ? 'oferta' : 'favorito',
+                textoObjetivo: i.nombre
             });
-        }
+        });
     } catch (e) {}
 
     try {
-        const resForo = await fetch(`${API_BASE}/api/foro`);
-        if (resForo.ok) {
-            const posts = await resForo.json();
-            if (Array.isArray(posts) && posts.length > 0) cargoDinamicos = true;
-            posts.forEach(c => {
-                const textoRespuestas = (c.respuestas || []).map(r => `${r.nombre}: ${r.mensaje}`).join(' ');
-                indice.push({
-                    seccion: 'Foro',
-                    titulo: `${c.nombre} (${c.tema})`,
-                    detalle: `${c.mensaje} ${textoRespuestas}`.trim(),
-                    url: 'Foro.html',
-                    selector: `#post-${c.id}`
-                });
+        const posts = await GestorNavegacionYCache.obtenerRecurso(
+            'foro',
+            `${API_BASE}/api/foro`
+        );
+        if (Array.isArray(posts) && posts.length > 0) cargoDinamicos = true;
+        posts.forEach(c => {
+            const textoRespuestas = (c.respuestas || []).map(r => `${r.nombre}: ${r.mensaje}`).join(' ');
+            indice.push({
+                seccion: 'Foro',
+                titulo: `${c.nombre} (${c.tema})`,
+                detalle: `${c.mensaje} ${textoRespuestas}`.trim(),
+                url: 'Foro.html',
+                selector: `#post-${c.id}`
             });
-        }
+        });
     } catch (e) {}
 
     if (cargoDinamicos) {
@@ -1784,8 +1901,10 @@ async function cargarProductosDesdeBD() {
     const usuarioLogueado = JSON.parse(localStorage.getItem('usuarioAlquimia'));
     const esAdmin = usuarioLogueado && usuarioLogueado.email === 'marivetteromero.1603@gmail.com';
     try {
-        const respuesta = await fetch(`${API_BASE}/api/productos`);
-        const productos = await respuesta.json();
+        const productos = await GestorNavegacionYCache.obtenerRecurso(
+            'productos',
+            `${API_BASE}/api/productos`
+        );
         if (productos && productos.length > 0) {
             contenedor.innerHTML = '';
             productos.forEach(prod => {
@@ -1945,6 +2064,8 @@ function inicializarEventosAdminCatalogo() {
                     body: JSON.stringify({ id: idProd })
                 });
                 if (res.ok) {
+                    GestorNavegacionYCache.borrar('productos');
+                    window._indiceBusquedaGlobal = null;
                     mostrarMensajeWeb('🗑️ Producto removido.');
                     setTimeout(() => location.reload(), 1000);
                 } else {
@@ -1996,6 +2117,8 @@ function inicializarEventosAdminCatalogo() {
                         body: JSON.stringify(datosActualizados)
                     });
                     if (res.ok) {
+                        GestorNavegacionYCache.borrar('productos');
+                        window._indiceBusquedaGlobal = null;
                         mostrarMensajeWeb('🔄 Cambios guardados con éxito.');
                         modal.remove();
                         setTimeout(() => location.reload(), 1000);
@@ -2078,8 +2201,7 @@ function renderizarCarrito() {
     }
     const selectSucursal = document.getElementById('checkout-sucursal');
     if (selectSucursal) {
-        fetch(`${API_BASE}/api/sucursales`)
-            .then(res => res.json())
+        GestorNavegacionYCache.obtenerRecurso('sucursales', `${API_BASE}/api/sucursales`)
             .then(sucursales => {
                 if (Array.isArray(sucursales) && sucursales.length > 0) {
                     selectSucursal.innerHTML = sucursales.map(s => `<option value="${s.nombre}">${s.nombre} (${s.estado})</option>`).join('');
@@ -2183,6 +2305,7 @@ function configurarEventosAcciones(carrito) {
                     })
                 });
                 if (respuesta.ok) {
+                    GestorNavegacionYCache.borrar('productos');
                     await registrarAlertaEnServidor('admin', `Nuevo pedido recibido: ${idPedidoGen} de ${usuarioActivo.nombre}`);
                     mostrarMensajeWeb('🛒 ¡Pedido realizado con éxito!');
                     localStorage.removeItem('carritoAlquimia');
@@ -2381,15 +2504,13 @@ async function inicializarForoComunidad() {
     let comentariosMemoria = [];
     let comentariosLocales = JSON.parse(localStorage.getItem('foroAlquimiaHibrido')) || [];
     try {
-        const res = await fetch(`${API_BASE}/api/foro`);
-        if (res.ok) {
-            const comentariosServer = await res.json();
-            const idsServidor = new Set(comentariosServer.map(c => Number(c.id)));
-            const localesNoSincronizados = comentariosLocales.filter(c => !idsServidor.has(Number(c.id)));
-            comentariosMemoria = [...comentariosServer, ...localesNoSincronizados];
-        } else {
-            throw new Error();
-        }
+        const comentariosServer = await GestorNavegacionYCache.obtenerRecurso(
+            'foro',
+            `${API_BASE}/api/foro`
+        );
+        const idsServidor = new Set(comentariosServer.map(c => Number(c.id)));
+        const localesNoSincronizados = comentariosLocales.filter(c => !idsServidor.has(Number(c.id)));
+        comentariosMemoria = [...comentariosServer, ...localesNoSincronizados];
     } catch (err) {
         comentariosMemoria = comentariosLocales;
     }
@@ -2443,6 +2564,8 @@ async function inicializarForoComunidad() {
                 locales.push(nuevoComentario);
                 localStorage.setItem('foroAlquimiaHibrido', JSON.stringify(locales));
             }
+            GestorNavegacionYCache.borrar('foro');
+            window._indiceBusquedaGlobal = null;
             let textoAlerta = usuarioActivo.nombre === 'Mary Romero'
                 ? "Dulce Alquimia ha hecho un nuevo comentario en el foro."
                 : `El usuario ${usuarioActivo.nombre} ha comentado en el foro.`;
@@ -2477,6 +2600,8 @@ async function inicializarForoComunidad() {
                 let locales = JSON.parse(localStorage.getItem('foroAlquimiaHibrido')) || [];
                 locales = locales.filter(c => Number(c.id) !== idComentario);
                 localStorage.setItem('foroAlquimiaHibrido', JSON.stringify(locales));
+                GestorNavegacionYCache.borrar('foro');
+                window._indiceBusquedaGlobal = null;
                 const elementoPost = document.getElementById(`post-${idComentario}`);
                 if (elementoPost) elementoPost.remove();
                 mostrarMensajeWeb('🗑️ El comentario ha sido eliminado.', 'error');
@@ -2527,6 +2652,8 @@ async function inicializarForoComunidad() {
                 return c;
             });
             localStorage.setItem('foroAlquimiaHibrido', JSON.stringify(locales));
+            GestorNavegacionYCache.borrar('foro');
+            window._indiceBusquedaGlobal = null;
             await registrarAlertaEnServidor('admin', `Foro: Nueva respuesta de ${usuarioActivo.nombre}.`);
             renderizarRespuestaEnPantalla(padre, nuevaResp);
             inputTexto.value = '';
@@ -2552,18 +2679,18 @@ async function inicializarMapa() {
 
     async function cargarSucursalesDesdeBD() {
         try {
-            const res = await fetch(`${API_BASE}/api/sucursales`);
-            if (res.ok) {
-                const datos = await res.json();
-                if (Array.isArray(datos) && datos.length > 0) {
-                    sucursales = datos.map(s => ({
-                        id: s.id,
-                        nombre: s.nombre,
-                        estado: s.estado,
-                        coords: [Number(s.latitud), Number(s.longitud)],
-                        info: s.info
-                    }));
-                }
+            const datos = await GestorNavegacionYCache.obtenerRecurso(
+                'sucursales',
+                `${API_BASE}/api/sucursales`
+            );
+            if (Array.isArray(datos) && datos.length > 0) {
+                sucursales = datos.map(s => ({
+                    id: s.id,
+                    nombre: s.nombre,
+                    estado: s.estado,
+                    coords: [Number(s.latitud), Number(s.longitud)],
+                    info: s.info
+                }));
             }
         } catch (e) {
             console.log('Usando sucursales locales de respaldo');
@@ -2805,6 +2932,7 @@ async function inicializarMapa() {
                     body: JSON.stringify(nueva)
                 });
                 if (res.ok) {
+                    GestorNavegacionYCache.borrar('sucursales');
                     mostrarMensajeWeb('🏪 ¡Nueva sucursal agregada al mapa!', 'exito');
                     document.getElementById('form-nueva-sucursal').reset();
                     modalSuc.style.display = 'none';
@@ -2833,6 +2961,7 @@ async function inicializarMapa() {
                     body: JSON.stringify(actualizada)
                 });
                 if (res.ok) {
+                    GestorNavegacionYCache.borrar('sucursales');
                     mostrarMensajeWeb('🔄 ¡Sucursal actualizada con éxito!', 'exito');
                     modalEditSuc.style.display = 'none';
                     if (marcadorTemporal) { map.removeLayer(marcadorTemporal); marcadorTemporal = null; }
@@ -2865,6 +2994,7 @@ window.eliminarSucursalServer = async function(id, nombre) {
             body: JSON.stringify({ id })
         });
         if (res.ok) {
+            GestorNavegacionYCache.borrar('sucursales');
             mostrarMensajeWeb('🗑️ Sucursal cerrada y removida del sistema.', 'error');
             setTimeout(() => location.reload(), 1000);
         }
@@ -3160,6 +3290,7 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
                 body: JSON.stringify({ idPedido, correo: usuario.email })
             });
             if (res.ok) {
+                GestorNavegacionYCache.borrar('productos');
                 mostrarMensajeWeb(`🛑 Pedido ${idPedido} cancelado.`, 'exito');
             }
         } catch (err) {
