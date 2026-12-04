@@ -188,11 +188,12 @@ function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
 async function comprimirImagenBase64(archivo, modo = 'micro') {
     if (!archivo) return null;
 
-   const presets = {
-    micro:  { maxW: 180,  maxH: 180,  calidad: 0.72 },
-    ligero: { maxW: 500,  maxH: 500,  calidad: 0.78 },
-    banner: { maxW: 1600, maxH: 800,  calidad: 0.85 }
-    };
+
+const presets = {
+  micro:  { maxW: 500,  maxH: 500,  calidad: 0.78 },
+  ligero: { maxW: 700,  maxH: 700,  calidad: 0.82 },
+  banner: { maxW: 1600, maxH: 800,  calidad: 0.85 }
+};
 
     const cfg = presets[modo] || presets.micro;
 
