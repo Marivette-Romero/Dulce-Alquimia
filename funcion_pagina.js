@@ -185,17 +185,16 @@ function comprimirImagenAntesDeSubir(archivo, tipo = 'producto') {
         lector.readAsDataURL(archivo);
     });
 }
-async function comprimirImagenBase64(archivo, modo = 'micro') {
+async function comprimirImagenBase64(archivo, modo = 'ligero') {
     if (!archivo) return null;
 
+    const presets = {
+        micro:  { maxW: 500,  maxH: 500,  calidad: 0.78 },
+        ligero: { maxW: 800,  maxH: 800,  calidad: 0.85 },
+        banner: { maxW: 1600, maxH: 800,  calidad: 0.88 }
+    };
 
-const presets = {
-  micro:  { maxW: 500,  maxH: 500,  calidad: 0.78 },
-  ligero: { maxW: 700,  maxH: 700,  calidad: 0.82 },
-  banner: { maxW: 1600, maxH: 800,  calidad: 0.85 }
-};
-
-    const cfg = presets[modo] || presets.micro;
+    const cfg = presets[modo] || presets.ligero;
 
     const dataUrlOriginal = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -226,15 +225,10 @@ const presets = {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0, ancho, alto);
 
-    let resultado = canvas.toDataURL('image/jpeg', cfg.calidad);
-
-    // Si en modo 'micro' sigue pasando de ~1.5 KB (unos 2,000 caracteres Base64), bajar un poco más
-    if (modo === 'micro' && resultado.length > 2100) {
-        const canvasMini = document.createElement('canvas');
-        canvasMini.width = Math.max(24, Math.round(ancho * 0.7));
-        canvasMini.height = Math.max(24, Math.round(alto * 0.7));
-        canvasMini.getContext('2d').drawImage(canvas, 0, 0, canvasMini.width, canvasMini.height);
-        resultado = canvasMini.toDataURL('image/jpeg', 0.22);
+    // Usamos WebP o JPEG con buena calidad sin aplastarla después
+    let resultado = canvas.toDataURL('image/webp', cfg.calidad);
+    if (!resultado.startsWith('data:image/webp')) {
+        resultado = canvas.toDataURL('image/jpeg', cfg.calidad);
     }
 
     return resultado;
@@ -777,7 +771,7 @@ function inicializarPerfil() {
             );
 
           try {
-    const modoCompresion = tipo === 'banner' ? 'banner' : 'micro';
+    const modoCompresion = tipo === 'banner' ? 'banner' : 'ligero';
     const imagenBase64 = await comprimirImagenBase64(archivoImagen, modoCompresion);
 
     const urlEndpoint = tipo === 'banner'
