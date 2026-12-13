@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" translate="no" class="notranslate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="google" content="notranslate">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Términos y Condiciones | Dulce Alquimia</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fff5f8; /* Fondo rosita pastel suave */
+            color: #5c3d2e; /* Café chocolate de tu marca */
+            line-height: 1.6;
+            padding: 30px 15px;
+        }
+
+        .contenedor-principal {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
+            border: 2px solid #ffe4ec;
+        }
+
+        /* Botón de retroceso */
+        .barra-superior {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .btn-regresar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .btn-regresar:hover {
+            background-color: #e0559c;
+            transform: translateY(-2px);
+        }
+
+   
+        .encabezado-tyc {
+            text-align: center;
+            border-bottom: 2px dashed #ffc2d9;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .encabezado-tyc h1 {
+            font-family: 'Pacifico', cursive;
+            color: #ff69b4;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        .encabezado-tyc p {
+            color: #8c6d62;
+            font-size: 0.9rem;
+        }
+
+        /* Secciones de texto */
+        .clausula {
+            margin-bottom: 25px;
+        }
+
+        .clausula h2 {
+            color: #C5A447; 
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clausula p, .clausula ul {
+            font-size: 0.95rem;
+            color: #5c3d2e;
+        }
+
+        .clausula ul {
+            margin-left: 25px;
+            margin-top: 8px;
+        }
+
+        .clausula li {
+            margin-bottom: 5px;
+        }
+
+        .pie-tyc {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ffe4ec;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #8c6d62;
+        }
+        @media (max-width: 600px) {
+            .contenedor-principal {
+                padding: 25px 20px;
+            }
+            .encabezado-tyc h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-principal">
+        <div class="barra-superior">
+            <button class="btn-regresar" onclick="regresarPagina()">
+                <span class="material-icons" style="font-size: 20px;">arrow_back</span>
+                Volver
+            </button>
+        </div>
+
+        <header class="encabezado-tyc">
+            <h1>Términos y Condiciones</h1>
+            <p><strong>Dulce Alquimia | Pastelería Artesanal</strong> &bull; Última actualización: 2026</p>
+        </header>
+
+        <section class="clausula">
+            <h2><span class="material-icons">storefront</span> 1. Información General</h2>
+            <p>
+                Bienvenido a <strong>Dulce Alquimia</strong>. Al navegar en nuestro sitio web, realizar un pedido en línea o solicitar una cotización personalizada, aceptas los presentes términos y condiciones. Todos nuestros productos son elaborados de forma artesanal y bajo pedido para garantizar su frescura.
+            </p>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">cake</span> 2. Pedidos y Anticipación</h2>
+            <p>Para asegurar la calidad de nuestra repostería, manejamos los siguientes tiempos de preparación:</p>
+            <ul>
+                <li><strong>Postres de catálogo (galletas, muffins, rebanadas y tartaletas):</strong> Mínimo 24 horas de anticipación.</li>
+                <li><strong>Pasteles estándar (10 a 12 porciones):</strong> Mínimo 48 horas de anticipación.</li>
+                <li><strong>Pasteles personalizados o eventos especiales:</strong> Mínimo 5 días de anticipación, cotizados directamente vía WhatsApp.</li>
+            </ul>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">payments</span> 3. Precios y Formas de Pago</h2>
+            <p>
+                Todos los precios mostrados en el catálogo están expresados en Pesos Mexicanos (MXN) e incluyen impuestos. Para confirmar cualquier pedido personalizado o mayor a $500 MXN, se requiere un <strong>anticipo del 50%</strong>; el resto se liquida al momento de la entrega.
+            </p>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">local_shipping</span> 4. Entregas y Recolección</h2>
+            <p>
+                Contamos con recolección directa en sucursal sin costo adicional y envío a domicilio con costo extra según la zona. Una vez entregado el postre en perfecto estado, <strong>Dulce Alquimia</strong> no se hace responsable por daños ocasionados durante el traslado por parte del cliente o por no mantener el producto en refrigeración.
+            </p>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">event_busy</span> 5. Cancelaciones y Reembolsos</h2>
+            <p>
+                Debido a que trabajamos con ingredientes frescos y perecederos, las cancelaciones solo aplican con al menos <strong>48 horas de anticipación</strong> a la fecha de entrega. En pedidos personalizados con diseño especial, el anticipo no es reembolsable una vez iniciada la producción.
+            </p>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">warning_amber</span> 6. Alérgenos</h2>
+            <p>
+                Nuestros productos se elaboran en una cocina donde se manipulan nueces, almendras, lácteos, huevo, gluten y soya. Si tienes alguna alergia severa, por favor notifícalo antes de realizar tu compra.
+            </p>
+        </section>
+
+        <section class="clausula">
+            <h2><span class="material-icons">support_agent</span> 7. Contacto y Atención a Clientes</h2>
+            <p>
+                Para aclaraciones, dudas o pedidos especiales, comunícate con nosotros al teléfono <strong>981-160-1161</strong> o envíanos un correo a <strong>dulceAlquimia.support@gmail.com</strong>.
+            </p>
+        </section>
+
+        <footer class="pie-tyc">
+            <p>&copy; Copyright solo de mí y de nadie más. | 2026 | Mary. &bull; Dulce Alquimia</p>
+        </footer>
+    </div>
+
+    <script>
+        function regresarPagina() {
+            if (window.history.length > 1 && document.referrer !== "") {
+                window.history.back();
+            } else {
+                window.location.href = "Dulce_Alquimia.html";
+            }
+        }
+    </script>
+
+</body>
+</html>
