@@ -1949,6 +1949,19 @@ function inicializarTabsCatalogo() {
     const tabs = document.querySelectorAll('.tab-categoria');
     if (!tabs.length) return;
 
+    const palabrasPorCategoria = {
+        pastel: ['pastel', 'cheesecake', 'torta', 'bizcocho', 'tres leches', 'red velvet', 'volcan', 'mini cake'],
+        pay: ['pay', 'tarta', 'tartaleta', 'pie', 'strudel'],
+        galleta: ['galleta', 'cookie', 'box', 'caja', 'brownie', 'brookie', 'alfajor', 'macaron'],
+        panaderia: ['croissant', 'muffin', 'panque', 'cupcake', 'dona', 'rol', 'concha', 'tiramisu', 'vaso', 'flan', 'mousse','Roscon']
+    };
+
+    const todasLasPalabrasPrincipales = [
+        ...palabrasPorCategoria.pastel,
+        ...palabrasPorCategoria.pay,
+        ...palabrasPorCategoria.galleta
+    ];
+
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
             tabs.forEach(t => t.classList.remove('activa'));
@@ -1962,8 +1975,21 @@ function inicializarTabsCatalogo() {
                     card.style.display = '';
                     return;
                 }
-                const textoCard = normalizarTextoBusqueda(card.innerText);
-                card.style.display = textoCard.includes(cat) ? '' : 'none';
+
+                const nombre = card.querySelector('h2')?.innerText || '';
+                const desc = card.querySelector('p')?.innerText || '';
+                const textoProducto = normalizarTextoBusqueda(`${nombre} ${desc}`);
+
+                if (cat === 'panaderia') {
+                    const esDePanaderia = palabrasPorCategoria.panaderia.some(p => textoProducto.includes(p));
+                    const esDeOtraCat = todasLasPalabrasPrincipales.some(p => textoProducto.includes(p));
+                    card.style.display = (esDePanaderia || !esDeOtraCat) ? '' : 'none';
+                    return;
+                }
+
+                const claves = palabrasPorCategoria[cat] || [cat];
+                const coincide = claves.some(palabra => textoProducto.includes(palabra));
+                card.style.display = coincide ? '' : 'none';
             });
         });
     });
