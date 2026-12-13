@@ -1,5 +1,5 @@
 const API_BASE = window.location.protocol === 'file:'? 'http://127.0.0.1:3000': window.location.origin;
-const VERSION_SITIO = '1.0.2'; // Cambia este número cada vez que edites tu CSS o JS
+const VERSION_SITIO = '1.0.2'; // Cambiar este numero por cada actualizacion en CSS o JS
 
 const PREFIJO_SESION = 'dulceAlquimiaSesion_';
 const PREFIJO_CACHE = 'dulceAlquimiaCache_';
@@ -109,7 +109,7 @@ window.addEventListener('pagehide', () => {
 });
 
 (function actualizarRecursosEnCache() {
-    // 1. Fuerza al navegador a descargar el CSS nuevo si cambió la versión
+    // 1. Forzar al navegador a descargar el nuevo cambió de la versión
     document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
         const href = link.getAttribute('href');
         if (href && !href.startsWith('http') && !href.includes(`v=${VERSION_SITIO}`)) {
@@ -123,7 +123,7 @@ window.addEventListener('pagehide', () => {
     if (versionGuardada && versionGuardada !== VERSION_SITIO) {
         localStorage.setItem('versionDulceAlquimia', VERSION_SITIO);
         GestorNavegacionYCache.limpiarTodo();
-        // Limpia cachés de Service Workers / Cache API si existen
+        // Limpia cachés de Service Workers / Cache API (si hay)
         if ('caches' in window) {
             caches.keys().then(nombres => nombres.forEach(n => caches.delete(n)));
         }
@@ -226,10 +226,9 @@ const presets = {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0, ancho, alto);
 
-    // JPEG suele dar tamaños estables y muy bajos para fotos
     let resultado = canvas.toDataURL('image/jpeg', cfg.calidad);
 
-    // Si en modo 'micro' sigue pasando de ~1.5 KB (unos 2,000 caracteres Base64), baja un poco más
+    // Si en modo 'micro' sigue pasando de ~1.5 KB (unos 2,000 caracteres Base64), bajar un poco más
     if (modo === 'micro' && resultado.length > 2100) {
         const canvasMini = document.createElement('canvas');
         canvasMini.width = Math.max(24, Math.round(ancho * 0.7));
@@ -2002,7 +2001,7 @@ const nombre = String(boton.getAttribute('data-nombre') || '').trim();
         const tarjeta = boton.closest('.producto, .tarjeta-producto');
         const imgTarjeta = tarjeta ? tarjeta.querySelector('img')?.getAttribute('src') : '';
         
-        // Evitamos que "null" o "undefined" pasen como texto
+        // Evita que "null" o "undefined" pasen como texto
         let imagen = boton.getAttribute('data-imagen');
         if (!imagen || imagen === 'null' || imagen === 'undefined') {
             imagen = imgTarjeta;
@@ -2020,7 +2019,7 @@ const nombre = String(boton.getAttribute('data-nombre') || '').trim();
 
         if (productoExistente) {
             productoExistente.cantidad = Number(productoExistente.cantidad || 1) + 1;
-            // Siempre actualizamos la imagen si la nueva es válida (así repara carritos viejos)
+            // Siempre actualiza la imagen si la nueva es válida (así repara carritos viejos)
             if (imagen && imagen !== 'null' && imagen !== 'undefined') {
                 productoExistente.imagen = imagen;
             }

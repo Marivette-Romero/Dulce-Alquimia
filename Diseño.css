@@ -194,7 +194,7 @@ ul.Busqueda,
   display: block;
   width: 100%;
   max-width: 100%;
-  height: clamp(190px, 42vw, 560px);
+  height: clamp(190px, 40vw, 550px);
   margin: 0;
   padding: 0;
   overflow: hidden;
