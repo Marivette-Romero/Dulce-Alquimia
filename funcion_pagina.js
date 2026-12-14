@@ -107,6 +107,41 @@ window.addEventListener('pagehide', () => {
             } catch (e) {}
         });
 });
+window.abrirVistaPreviaImagen = function(src, titulo = 'Vista previa de imagen') {
+    if (!src) return;
+    const previo = document.getElementById('modal-lightbox-alquimia');
+    if (previo) previo.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'modal-lightbox-alquimia';
+    modal.style.cssText = `
+        position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+        z-index: 999999; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; padding: 16px;
+        box-sizing: border-box; font-family: 'Montserrat', sans-serif;
+    `;
+
+    modal.innerHTML = `
+        <div style="width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 10px; gap: 10px;">
+            <span style="font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                ${titulo}
+            </span>
+            <button type="button" id="btn-cerrar-lightbox" style="background: #ff69b4; color: #fff; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; font-weight: bold; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                ✕
+            </button>
+        </div>
+        <div style="background: #fff; padding: 6px; border-radius: 12px; max-width: 95vw; max-height: 82vh; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 35px rgba(0,0,0,0.5);">
+            <img src="${src}" alt="${titulo}" style="max-width: 90vw; max-height: 78vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; display: block;">
+        </div>
+        <small style="color: #ddd; margin-top: 10px; font-size: 11px;">Toca fuera de la imagen para cerrar</small>
+    `;
+
+    document.body.appendChild(modal);
+    document.getElementById('btn-cerrar-lightbox').onclick = () => modal.remove();
+    modal.onclick = (e) => {
+        if (e.target === modal) modal.remove();
+    };
+};
 
 (function actualizarRecursosEnCache() {
     // 1. Forzar al navegador a descargar el nuevo cambió de la versión
@@ -2273,7 +2308,7 @@ function configurarEventosAcciones(carrito) {
             setTimeout(() => renderizarCarrito(), 200);
         };
     });
-    const btnPagar = document.querySelector('.btn-pagar');
+  const btnPagar = document.querySelector('.btn-pagar');
     if (btnPagar) {
         btnPagar.onclick = async () => {
             const usuarioActivo = JSON.parse(localStorage.getItem('usuarioAlquimia'));
@@ -2287,14 +2322,19 @@ function configurarEventosAcciones(carrito) {
                 mostrarMensajeWeb('❌ Tu carrito está vacío.', 'error');
                 return;
             }
+
             const metodoPago = document.getElementById('checkout-pago').value;
+            let comprobanteBase64 = null;
+
             if (metodoPago === 'transferencia') {
-                const comprobante = document.getElementById('comprobante-spei');
-                if (comprobante && comprobante.files && comprobante.files.length === 0) {
+                const inputSpei = document.getElementById('comprobante-spei');
+                if (!inputSpei || !inputSpei.files || inputSpei.files.length === 0) {
                     mostrarMensajeWeb('❌ Por favor, selecciona la captura de tu transferencia SPEI.', 'error');
                     return;
                 }
+                comprobanteBase64 = await comprimirImagenBase64(inputSpei.files[0], 'ligero');
             }
+
             if (metodoPago === 'tarjeta') {
                 const numTar = document.getElementById('num-tarjeta') ? document.getElementById('num-tarjeta').value.trim() : '';
                 if (numTar === '') {
@@ -2302,6 +2342,7 @@ function configurarEventosAcciones(carrito) {
                     return;
                 }
             }
+
             const servicio = document.getElementById('checkout-servicio').value;
             const sucursal = document.getElementById('checkout-sucursal').value;
             const direccion = document.getElementById('checkout-direccion') ? document.getElementById('checkout-direccion').value.trim() : '';
@@ -2310,6 +2351,7 @@ function configurarEventosAcciones(carrito) {
             const idPedidoGen = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
             const productosTexto = carrito.map(i => `${i.nombre} (x${i.cantidad})`).join(', ');
             const servicioTexto = servicio === 'sucursal' ? `Recoger en: ${sucursal}` : `Domicilio: ${direccion}`;
+
             try {
                 const respuesta = await fetch(`${API_BASE}/api/carrito/comprar`, {
                     method: 'POST',
@@ -2321,6 +2363,8 @@ function configurarEventosAcciones(carrito) {
                         productos: productosTexto,
                         servicio: servicioTexto,
                         total: totalTexto,
+                        metodoPago: metodoPago,
+                        comprobanteSpei: comprobanteBase64,
                         carritoDetalle: carrito
                     })
                 });
@@ -3233,7 +3277,7 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
                     </span>
                 </td></tr>`;
 
-            delDia.forEach(p => {
+delDia.forEach(p => {
                 let celdaEstado;
                 if (esAdmin && p.estado !== 'cancelado') {
                     celdaEstado = `
@@ -3246,14 +3290,44 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
                     celdaEstado = `<span class="status-badge status-${esc(p.estado)}">${esc(p.estado)}</span>`;
                 }
 
+                // Soporta distintos nombres de columna que pueda devolver tu backend
+                const imgComprobante = p.comprobanteSpei || p.comprobante_spei || p.comprobante || p.captura_pago || '';
+                const btnVerSpei = imgComprobante
+                    ? `<button type="button" class="btn-ver-spei" data-img="${esc(imgComprobante)}" data-folio="${esc(p.idPedido)}"
+                        style="background:#e8f4fd; color:#0d6efd; border:1px solid #b6d4fe; padding:5px 9px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold; display:inline-flex; align-items:center; gap:4px;">
+                        <span class="material-icons" style="font-size:14px;">receipt_long</span> Ver SPEI
+                       </button>`
+                    : '';
+
                 let celdaAccion = '';
                 if (esAdmin) {
-                    celdaAccion = (p.estado === 'completado' || p.estado === 'cancelado')
-                        ? `<button type="button" class="btn-ocultar-admin" data-id="${esc(p.idPedido)}" title="Quitar de mi panel" style="background:#f8d7da; color:#721c24; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">Quitar</button>`
-                        : `<span class="sin-accion" title="En proceso">—</span>`;
+                    if (p.estado === 'completado' || p.estado === 'cancelado') {
+                        celdaAccion = `
+                            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                ${btnVerSpei}
+                                <button type="button" class="btn-ocultar-admin" data-id="${esc(p.idPedido)}" title="Quitar de mi panel"
+                                    style="background:#f8d7da; color:#721c24; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;">
+                                    Quitar
+                                </button>
+                            </div>`;
+                    } else {
+                        celdaAccion = `
+                            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                ${btnVerSpei}
+                                <button type="button" class="btn-cancelar-fraude" data-id="${esc(p.idPedido)}" data-correo="${esc(p.correoCliente || p.correo || '')}"
+                                    style="background:#dc3545; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold; display:inline-flex; align-items:center; gap:3px;">
+                                    <span class="material-icons" style="font-size:14px;">gpp_bad</span> Cancelar (Fraude)
+                                </button>
+                            </div>`;
+                    }
                 } else {
-                    celdaAccion = p.estado === 'pendiente'
-                        ? `<button type="button" class="btn-cancelar-pedido" data-id="${esc(p.idPedido)}">Cancelar</button>`
+                    const accionesCliente = [];
+                    if (btnVerSpei) accionesCliente.push(btnVerSpei);
+                    if (p.estado === 'pendiente') {
+                        accionesCliente.push(`<button type="button" class="btn-cancelar-pedido" data-id="${esc(p.idPedido)}">Cancelar</button>`);
+                    }
+                    celdaAccion = accionesCliente.length
+                        ? `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">${accionesCliente.join('')}</div>`
                         : `<span class="sin-accion" title="Solo se puede cancelar mientras está pendiente">—</span>`;
                 }
 
@@ -3273,16 +3347,59 @@ function lanzarNotificacionFlotanteIzquierda(texto) {
         enlazarAcciones(cuerpo);
     }
 
-    function enlazarAcciones(cuerpo) {
+  function enlazarAcciones(cuerpo) {
         cuerpo.querySelectorAll('.select-estado-pedido').forEach(sel => {
             sel.onchange = () => cambiarEstado(sel.dataset.id, sel.value);
         });
         cuerpo.querySelectorAll('.btn-cancelar-pedido').forEach(btn => {
-            btn.onclick = () => cancelarPedido(btn.dataset.id);
+            btn.onclick = () => cancelarPedido(btn.dataset.id, false);
+        });
+        cuerpo.querySelectorAll('.btn-cancelar-fraude').forEach(btn => {
+            btn.onclick = () => cancelarPedido(btn.dataset.id, true, btn.dataset.correo);
         });
         cuerpo.querySelectorAll('.btn-ocultar-admin').forEach(btn => {
             btn.onclick = () => ocultarPedidoAdmin(btn.dataset.id);
         });
+        cuerpo.querySelectorAll('.btn-ver-spei').forEach(btn => {
+            btn.onclick = () => abrirVistaPreviaImagen(btn.dataset.img, `Comprobante SPEI · ${btn.dataset.folio}`);
+        });
+    }
+
+    async function cancelarPedido(idPedido, porFraude = false, correoCliente = '') {
+        const msgConfirm = porFraude
+            ? `🚨 ¿Cancelar el pedido ${idPedido} por comprobante fraudulento / pago inválido? Se devolverá el stock automáticamente.`
+            : `¿Seguro que quieres cancelar el pedido ${idPedido}?`;
+
+        if (!confirm(msgConfirm)) return;
+
+        try {
+            const res = await fetch(`${API}/api/pedidos/cancelar`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    idPedido,
+                    correo: porFraude ? correoCliente : usuario.email,
+                    motivo: porFraude ? 'Cancelado por administrador (comprobante inválido/fraude)' : 'Cancelado por cliente'
+                })
+            });
+            if (res.ok) {
+                GestorNavegacionYCache.borrar('productos');
+                if (porFraude && correoCliente) {
+                    await registrarAlertaEnServidor(
+                        'cliente',
+                        `Tu pedido ${idPedido} fue cancelado porque el comprobante de pago no pudo verificarse.`,
+                        correoCliente
+                    );
+                }
+                mostrarMensajeWeb(
+                    porFraude ? `🚨 Pedido ${idPedido} cancelado por fraude.` : `🛑 Pedido ${idPedido} cancelado.`,
+                    'exito'
+                );
+            }
+        } catch (err) {
+            mostrarMensajeWeb('❌ Error de conexión.', 'error');
+        }
+        await cargarPedidos();
     }
 
     async function cambiarEstado(idPedido, nuevoEstado) {
@@ -3738,7 +3855,13 @@ async function registrarAlertaEnServidor(
             const fechaOrdenStr = new Date(p.fecha_orden).toLocaleDateString('es-MX');
             const restante = Math.max(0, parsearMonto(p.precio) - parsearMonto(p.anticipo));
             const imgHtml = p.foto_referencia
-                ? `<img src="${p.foto_referencia}" alt="Referencia ${p.tipo}">`
+                ? `<div class="contenedor-img-pers" data-img="${p.foto_referencia}" data-titulo="Referencia · ${p.folio} (${p.cliente})"
+                        style="position:relative; cursor:zoom-in; overflow:hidden;">
+                        <img src="${p.foto_referencia}" alt="Referencia ${p.tipo}" style="width:100%; display:block;">
+                        <span style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#fff; font-size:11px; padding:4px 8px; border-radius:12px; display:flex; align-items:center; gap:4px;">
+                            <span class="material-icons" style="font-size:14px;">zoom_in</span> Ver foto
+                        </span>
+                   </div>`
                 : `<div style="height:140px; background:#fff0f6; display:flex; align-items:center; justify-content:center; color:#ff69b4; font-size:12px;"><span class="material-icons" style="margin-right:5px;">cake</span> Sin foto de referencia</div>`;
 
             return `
@@ -3788,6 +3911,9 @@ async function registrarAlertaEnServidor(
                     mostrarMensajeWeb('❌ Error al actualizar estado.', 'error');
                 }
             };
+        });
+        grid.querySelectorAll('.contenedor-img-pers').forEach(box => {
+            box.onclick = () => abrirVistaPreviaImagen(box.dataset.img, box.dataset.titulo);
         });
     }
 

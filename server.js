@@ -222,7 +222,7 @@ app.delete('/api/perfil/eliminar', async (req, res) => {
     }
 });
 app.post('/api/carrito/comprar', async (req, res) => {
-    const { idPedido, cliente, correoCliente, productos, servicio, total, carritoDetalle } = req.body;
+    const { idPedido, cliente, correoCliente, productos, servicio, total, carritoDetalle, comprobanteSpei } = req.body;
     const ahora = Date.now();
     const client = await pool.connect();
 
@@ -235,8 +235,8 @@ app.post('/api/carrito/comprar', async (req, res) => {
 
         await client.query(
             `INSERT INTO pedidos
-             (idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado, detalle, oculto_admin)
-             VALUES ($1, $2, $3, $4, $5, $6, 'pendiente', $7, $7, $8, 0)`,
+             (idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado, detalle, oculto_admin, comprobante_spei)
+             VALUES ($1, $2, $3, $4, $5, $6, 'pendiente', $7, $7, $8, 0, $9)`,
             [
                 idPedido,
                 cliente,
@@ -245,7 +245,8 @@ app.post('/api/carrito/comprar', async (req, res) => {
                 servicio,
                 String(total),
                 ahora,
-                JSON.stringify(carritoDetalle)
+                JSON.stringify(carritoDetalle),
+                comprobanteSpei || null
             ]
         );
 
@@ -345,13 +346,13 @@ app.get('/api/pedidos', async (req, res) => {
 
         if (correo) {
             resultado = await pool.query(
-                `SELECT idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado
+                `SELECT idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado, comprobante_spei
                  FROM pedidos WHERE LOWER(correocliente) = LOWER($1)`,
                 [correo]
             );
         } else {
             resultado = await pool.query(
-                `SELECT idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado
+                `SELECT idpedido, cliente, correocliente, productos, servicio, total, estado, fecha, fecha_estado, comprobante_spei
                  FROM pedidos WHERE COALESCE(oculto_admin, 0) = 0`
             );
         }
@@ -360,6 +361,7 @@ app.get('/api/pedidos', async (req, res) => {
             ...p,
             idPedido: p.idpedido,
             correoCliente: p.correocliente,
+            comprobanteSpei: p.comprobante_spei || null,
             fecha: Number(p.fecha) || Date.now(),
             fecha_estado: p.fecha_estado === null ? null : Number(p.fecha_estado)
         })));
@@ -525,8 +527,10 @@ function leerArticulos(pedido) {
     return items;
 }
 app.put('/api/pedidos/cancelar', async (req, res) => {
-    const { idPedido, correo } = req.body;
+    const { idPedido, correo, motivo } = req.body;
+    const esCancelacionAdmin = Boolean(motivo && motivo.toLowerCase().includes('administrador'));
     const client = await pool.connect();
+
     try {
         await client.query('BEGIN');
 
@@ -542,14 +546,15 @@ app.put('/api/pedidos/cancelar', async (req, res) => {
         }
 
         const pedido = r.rows[0];
-        if (String(pedido.correocliente).toLowerCase() !== String(correo || '').toLowerCase()) {
+        if (!esCancelacionAdmin && String(pedido.correocliente).toLowerCase() !== String(correo || '').toLowerCase()) {
             await client.query('ROLLBACK');
             return res.status(403).json({ error: 'Este pedido no te pertenece.' });
         }
 
-        if (pedido.estado !== 'pendiente') {
+        const estadosCancelables = esCancelacionAdmin ? ['pendiente', 'entrega'] : ['pendiente'];
+        if (!estadosCancelables.includes(pedido.estado)) {
             await client.query('ROLLBACK');
-            return res.status(409).json({ error: 'Solo se pueden cancelar pedidos en estado pendiente.' });
+            return res.status(409).json({ error: 'Este pedido ya no puede cancelarse en su estado actual.' });
         }
 
         for (const art of leerArticulos(pedido)) {
@@ -563,18 +568,20 @@ app.put('/api/pedidos/cancelar', async (req, res) => {
             [Date.now(), idPedido]
         );
 
-        const idAlertaRes = await client.query('SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM alertassistema');
-        const nextAlertaId = Number(idAlertaRes.rows[0].next_id) || 1;
+        if (!esCancelacionAdmin) {
+            const idAlertaRes = await client.query('SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM alertassistema');
+            const nextAlertaId = Number(idAlertaRes.rows[0].next_id) || 1;
 
-        await client.query(
-            `INSERT INTO alertassistema (id, roldestino, mensaje, emailusuario, generadopor)
-             VALUES ($1, 'admin', $2, NULL, $3)`,
-            [
-                nextAlertaId,
-                `El cliente ${pedido.cliente} canceló su pedido ${idPedido}.`,
-                pedido.correocliente
-            ]
-        );
+            await client.query(
+                `INSERT INTO alertassistema (id, roldestino, mensaje, emailusuario, generadopor)
+                 VALUES ($1, 'admin', $2, NULL, $3)`,
+                [
+                    nextAlertaId,
+                    `El cliente ${pedido.cliente} canceló su pedido ${idPedido}.`,
+                    pedido.correocliente
+                ]
+            );
+        }
 
         await client.query('COMMIT');
         res.json({ exito: true });
