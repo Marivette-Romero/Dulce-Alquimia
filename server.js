@@ -222,13 +222,18 @@ app.delete('/api/perfil/eliminar', async (req, res) => {
     }
 });
 app.post('/api/carrito/comprar', async (req, res) => {
-    const { idPedido, cliente, correoCliente, productos, servicio, total, carritoDetalle, comprobanteSpei } = req.body;
+    const { idPedido, cliente, correoCliente, productos, servicio, total, metodoPago, carritoDetalle, comprobanteSpei } = req.body;
     const ahora = Date.now();
     const client = await pool.connect();
 
     try {
         if (!Array.isArray(carritoDetalle) || carritoDetalle.length === 0) {
             throw new Error('El carrito está vacío o no es válido.');
+        }
+
+        const esSpei = String(metodoPago || '').toLowerCase().includes('transferencia') || String(metodoPago || '').toLowerCase().includes('spei');
+        if (esSpei && !comprobanteSpei) {
+            throw new Error('Falta adjuntar el comprobante de transferencia SPEI.');
         }
 
         await client.query('BEGIN');

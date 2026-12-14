@@ -2322,12 +2322,14 @@ function configurarEventosAcciones(carrito) {
                 mostrarMensajeWeb('❌ Tu carrito está vacío.', 'error');
                 return;
             }
-
-            const metodoPago = document.getElementById('checkout-pago').value;
+                const metodoPago = String(document.getElementById('checkout-pago')?.value || '').toLowerCase();
             let comprobanteBase64 = null;
 
-            if (metodoPago === 'transferencia') {
-                const inputSpei = document.getElementById('comprobante-spei');
+            if (metodoPago.includes('transferencia') || metodoPago.includes('spei')) {
+                const inputSpei = document.getElementById('comprobante-spei') 
+                    || document.querySelector('#bloque-spei input[type="file"]')
+                    || document.querySelector('input[type="file"]');
+
                 if (!inputSpei || !inputSpei.files || inputSpei.files.length === 0) {
                     mostrarMensajeWeb('❌ Por favor, selecciona la captura de tu transferencia SPEI.', 'error');
                     return;
@@ -2335,14 +2337,13 @@ function configurarEventosAcciones(carrito) {
                 comprobanteBase64 = await comprimirImagenBase64(inputSpei.files[0], 'ligero');
             }
 
-            if (metodoPago === 'tarjeta') {
+            if (metodoPago.includes('tarjeta')) {
                 const numTar = document.getElementById('num-tarjeta') ? document.getElementById('num-tarjeta').value.trim() : '';
                 if (numTar === '') {
                     mostrarMensajeWeb('❌ Por favor, introduce los datos de tu tarjeta bancaria.', 'error');
                     return;
                 }
             }
-
             const servicio = document.getElementById('checkout-servicio').value;
             const sucursal = document.getElementById('checkout-sucursal').value;
             const direccion = document.getElementById('checkout-direccion') ? document.getElementById('checkout-direccion').value.trim() : '';
@@ -3418,17 +3419,36 @@ delDia.forEach(p => {
         await cargarPedidos();
     }
 
-    async function cancelarPedido(idPedido) {
-        if (!confirm(`¿Seguro que quieres cancelar el pedido ${idPedido}?`)) return;
+async function cancelarPedido(idPedido, porFraude = false, correoCliente = '') {
+        const msgConfirm = porFraude
+            ? `🚨 ¿Cancelar el pedido ${idPedido} por comprobante fraudulento / pago inválido? Se devolverá el stock automáticamente.`
+            : `¿Seguro que quieres cancelar el pedido ${idPedido}?`;
+
+        if (!confirm(msgConfirm)) return;
+
         try {
             const res = await fetch(`${API}/api/pedidos/cancelar`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ idPedido, correo: usuario.email })
+                body: JSON.stringify({
+                    idPedido,
+                    correo: porFraude ? correoCliente : usuario.email,
+                    motivo: porFraude ? 'Cancelado por administrador (comprobante inválido/fraude)' : 'Cancelado por cliente'
+                })
             });
             if (res.ok) {
                 GestorNavegacionYCache.borrar('productos');
-                mostrarMensajeWeb(`🛑 Pedido ${idPedido} cancelado.`, 'exito');
+                if (porFraude && correoCliente) {
+                    await registrarAlertaEnServidor(
+                        'cliente',
+                        `Tu pedido ${idPedido} fue cancelado porque el comprobante de pago no pudo verificarse.`,
+                        correoCliente
+                    );
+                }
+                mostrarMensajeWeb(
+                    porFraude ? `🚨 Pedido ${idPedido} cancelado por fraude.` : `🛑 Pedido ${idPedido} cancelado.`,
+                    'exito'
+                );
             }
         } catch (err) {
             mostrarMensajeWeb('❌ Error de conexión.', 'error');
